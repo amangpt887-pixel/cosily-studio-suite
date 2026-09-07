@@ -1,0 +1,136 @@
+import { useSyncExternalStore } from "react";
+import type { Client, Order, Payment, Settings } from "./types";
+
+export interface DB {
+  clients: Client[];
+  orders: Order[];
+  payments: Payment[];
+  settings: Settings;
+}
+
+const KEY = "cosily.studio.db.v1";
+
+export const emptyDB: DB = {
+  clients: [],
+  orders: [],
+  payments: [],
+  settings: {
+    shopName: "Cosily Designer Studio",
+    tagline: "Bespoke tailoring & design",
+    phone: "",
+    address: "",
+    currency: "₹",
+    billPrefix: "CDS",
+    thankYou: "Thank you for shopping with us. Visit again!",
+  },
+};
+
+let cache: DB = emptyDB;
+let loaded = false;
+const listeners = new Set<() => void>();
+
+function read(): DB {
+  if (typeof window === "undefined") return emptyDB;
+  try {
+    const raw = window.localStorage.getItem(KEY);
+    if (!raw) return emptyDB;
+    const parsed = JSON.parse(raw) as Partial<DB>;
+    return {
+      ...emptyDB,
+      ...parsed,
+      settings: { ...emptyDB.settings, ...(parsed.settings ?? {}) },
+    };
+  } catch {
+    return emptyDB;
+  }
+}
+
+function emit() {
+  listeners.forEach((l) => l());
+}
+
+function subscribe(listener: () => void) {
+  if (!loaded) {
+    loaded = true;
+    cache = read();
+  }
+  listeners.add(listener);
+  const onStorage = (e: StorageEvent) => {
+    if (e.key === KEY) {
+      cache = read();
+      emit();
+    }
+  };
+  window.addEventListener("storage", onStorage);
+  return () => {
+    listeners.delete(listener);
+    window.removeEventListener("storage", onStorage);
+  };
+}
+
+function getSnapshot(): DB {
+  if (!loaded) {
+    loaded = true;
+    cache = read();
+  }
+  return cache;
+}
+
+function getServerSnapshot(): DB {
+  return emptyDB;
+}
+
+export function useDB(): DB {
+  return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+}
+
+export function setDB(updater: (db: DB) => DB) {
+  const next = updater(getSnapshot());
+  cache = next;
+  try {
+    window.localStorage.setItem(KEY, JSON.stringify(next));
+  } catch {
+    /* quota */
+  }
+  emit();
+}
+
+export const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+
+export function money(amount: number, currency = "₹") {
+  const n = Number.isFinite(amount) ? amount : 0;
+  return `${currency}${n.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
+}
+
+export function nextOrderNumber(db: DB) {
+  const prefix = db.settings.billPrefix || "CDS";
+  const year = new Date().getFullYear();
+  const count = db.orders.length + 1;
+  return `${prefix}-${year}-${String(count).padStart(4, "0")}`;
+}
+
+export function paidFor(db: DB, order: Order) {
+  const extra = db.payments
+    .filter((p) => p.orderId === order.id)
+    .reduce((s, p) => s + p.amount, 0);
+  return (order.advance || 0) + extra;
+}
+
+export function balanceFor(db: DB, order: Order) {
+  return Math.max(0, (order.price || 0) - paidFor(db, order));
+}
+
+export function isBilling(department: string) {
+  return department === "Billing / Sales";
+}
+
+export function fileToDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+export type { Client, Order, Payment, Settings };
