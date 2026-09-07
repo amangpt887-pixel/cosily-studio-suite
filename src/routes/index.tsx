@@ -10,6 +10,7 @@ import {
   Palette,
 } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
+import { Splash } from "@/components/Splash";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useDB, money, balanceFor } from "@/lib/store";
@@ -73,6 +74,7 @@ function Dashboard() {
         </Button>
       }
     >
+      <Splash />
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {stats.map((s) => (
           <div key={s.label} className="card-soft p-5">
