@@ -348,17 +348,36 @@ function BillPage() {
         <Button variant="outline" className="rounded-xl" onClick={() => setPrintBoth(true)}>
           <Printer className="mr-2 h-4 w-4" /> Print both copies
         </Button>
+        <Button
+          variant="outline"
+          className="rounded-xl"
+          disabled={busy}
+          onClick={() => makeImage("download")}
+        >
+          <ImageIcon className="mr-2 h-4 w-4" /> Save as picture
+        </Button>
+        <Button
+          variant="outline"
+          className="rounded-xl"
+          disabled={busy}
+          onClick={() => makeImage("share")}
+        >
+          <Share2 className="mr-2 h-4 w-4" /> Share picture
+        </Button>
       </div>
 
-      {printBoth ? (
-        <div className="space-y-6">
-          <Sheet kind="bill" />
-          <div className="page-break" />
-          <Sheet kind="designer" />
-        </div>
-      ) : (
-        <Sheet kind={sheet} />
-      )}
+      <div ref={sheetRef}>
+        {printBoth ? (
+          <div className="space-y-6">
+            <Sheet kind="bill" />
+            <div className="page-break" />
+            <Sheet kind="designer" />
+          </div>
+        ) : (
+          <Sheet kind={sheet} />
+        )}
+      </div>
+
 
 
       <div className="no-print mx-auto mt-5 flex max-w-3xl flex-wrap gap-3">
