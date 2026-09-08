@@ -124,6 +124,11 @@ export function isBilling(department: string) {
   return department === "Billing / Sales";
 }
 
+/** Designer & Stitching are workshop jobs: no contact details, measurements instead. */
+export function isWorkshop(department: string) {
+  return department === "Designer Department" || department === "Stitching Department";
+}
+
 export function fileToDataUrl(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
