@@ -231,9 +231,37 @@ function BillPage() {
                   <span>{money(due, cur)}</span>
                 </div>
               </section>
+            ) : workshop ? (
+              <section className="py-6">
+                <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                  Measurements
+                </p>
+                {client?.measurements ? (
+                  <div className="grid grid-cols-2 gap-x-8 gap-y-2 sm:grid-cols-3">
+                    {MEASUREMENT_FIELDS.map((f) => (
+                      <div
+                        key={f.key}
+                        className="flex justify-between border-b border-border py-1.5"
+                      >
+                        <span className="text-sm text-muted-foreground">{f.label}</span>
+                        <span className="text-sm font-medium">
+                          {client.measurements?.[f.key] || "—"}
+                        </span>
+                      </div>
+                    ))}
+                    {client.measurements.notes ? (
+                      <p className="col-span-full mt-3 text-sm">{client.measurements.notes}</p>
+                    ) : null}
+                  </div>
+                ) : (
+                  <p className="text-sm text-muted-foreground">
+                    No measurements saved for this client yet.
+                  </p>
+                )}
+              </section>
             ) : (
               <p className="py-6 text-sm text-muted-foreground">
-                Design job sheet — no payment details for {order.department}.
+                Job sheet — no payment details for {order.department}.
               </p>
             )}
           </>
