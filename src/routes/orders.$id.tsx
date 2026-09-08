@@ -45,6 +45,7 @@ function BillPage() {
       const t = setTimeout(() => window.print(), 500);
       return () => clearTimeout(t);
     }
+    return undefined;
   }, [search.print]);
 
   if (!order) {
