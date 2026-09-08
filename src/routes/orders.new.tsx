@@ -234,8 +234,15 @@ function NewOrder() {
       </div>
 
       <div className="no-print sticky bottom-16 mt-5 flex gap-3 lg:bottom-4">
-        <Button onClick={save} className="h-12 flex-1 rounded-xl text-base sm:flex-none sm:px-10">
+        <Button onClick={() => save()} className="h-12 flex-1 rounded-xl text-base sm:flex-none sm:px-10">
           Save order
+        </Button>
+        <Button
+          variant="outline"
+          onClick={() => save(true)}
+          className="h-12 flex-1 rounded-xl text-base sm:flex-none sm:px-8"
+        >
+          <Printer className="mr-2 h-4 w-4" /> Save & Print
         </Button>
       </div>
     </AppShell>
