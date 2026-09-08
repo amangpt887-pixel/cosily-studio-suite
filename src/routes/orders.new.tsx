@@ -14,8 +14,22 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { useDB, setDB, uid, nextOrderNumber, isBilling, fileToDataUrl, money } from "@/lib/store";
-import { DEPARTMENTS, type Department, type OrderStatus } from "@/lib/types";
+import {
+  useDB,
+  setDB,
+  uid,
+  nextOrderNumber,
+  isBilling,
+  isWorkshop,
+  fileToDataUrl,
+  money,
+} from "@/lib/store";
+import {
+  DEPARTMENTS,
+  MEASUREMENT_FIELDS,
+  type Department,
+  type OrderStatus,
+} from "@/lib/types";
 
 type NewOrderSearch = { client?: string | undefined };
 
