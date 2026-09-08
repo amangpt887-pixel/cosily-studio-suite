@@ -1,15 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { AppShell } from "@/components/AppShell";
 import { useDB, money, balanceFor, paidFor } from "@/lib/store";
-import { DEPARTMENTS } from "@/lib/types";
 
 export const Route = createFileRoute("/reports")({
   head: () => ({
     meta: [
       { title: "Reports — Cosily Designer Studio" },
-      { name: "description", content: "Daily sales summary and department-wise order reports." },
+      { name: "description", content: "Daily sales summary and order and sales reports." },
       { property: "og:title", content: "Reports — Cosily Designer Studio" },
-      { property: "og:description", content: "Daily sales summary and department-wise reports." },
+      { property: "og:description", content: "Daily sales summary and order reports." },
     ],
   }),
   component: Reports,
@@ -56,25 +55,8 @@ function Reports() {
 
       <div className="mt-6 grid gap-5 xl:grid-cols-2">
         <section className="card-soft p-5">
-          <h2 className="text-lg font-semibold">By department</h2>
-          <ul className="mt-3 divide-y divide-border">
-            {DEPARTMENTS.map((d) => {
-              const list = db.orders.filter((o) => o.department === d);
-              return (
-                <li key={d} className="flex items-center justify-between py-2.5 text-sm">
-                  <span>{d}</span>
-                  <span className="text-muted-foreground">
-                    {list.length} order(s) ·{" "}
-                    {money(
-                      list.reduce((s, o) => s + (o.price || 0), 0),
-                      cur,
-                    )}
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
-          <p className="mt-4 text-sm text-muted-foreground">
+          <h2 className="text-lg font-semibold">Outstanding</h2>
+          <p className="mt-3 text-sm text-muted-foreground">
             Outstanding balance across all orders: <strong>{money(totalDue, cur)}</strong>
           </p>
         </section>
