@@ -34,10 +34,18 @@ export const Route = createFileRoute("/orders/$id")({
 
 function BillPage() {
   const { id } = Route.useParams();
+  const search = Route.useSearch();
   const db = useDB();
   const navigate = useNavigate();
   const [sheet, setSheet] = useState<"bill" | "measurement">("bill");
   const order = db.orders.find((o) => o.id === id);
+
+  useEffect(() => {
+    if (search.print === "true") {
+      const t = setTimeout(() => window.print(), 500);
+      return () => clearTimeout(t);
+    }
+  }, [search.print]);
 
   if (!order) {
     return (
