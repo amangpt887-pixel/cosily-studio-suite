@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Printer, Download, Share2, Trash2, MessageCircle } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
