@@ -122,7 +122,7 @@ function Dashboard() {
                       params={{ id: o.id }}
                       className="truncate font-medium hover:underline"
                     >
-                      {o.itemName || "Order"} · {o.clientName}
+                      {o.clientName}
                     </Link>
                     <p className="text-xs text-muted-foreground">
                       {o.orderNumber} · due {o.deliveryDate || "—"}
