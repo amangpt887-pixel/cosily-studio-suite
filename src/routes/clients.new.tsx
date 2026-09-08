@@ -28,7 +28,7 @@ function NewClient() {
     address: "",
     city: "",
     state: "",
-    country: "India",
+    country: "Pakistan",
     zip: "",
     notes: "",
   });
