@@ -67,7 +67,12 @@ function NewClient() {
           <TextField label="City" value={f.city} onChange={set("city")} />
           <TextField label="State" value={f.state} onChange={set("state")} />
           <TextField label="Country" value={f.country} onChange={set("country")} />
-          <TextField label="ZIP / PIN Code" value={f.zip} onChange={set("zip")} inputMode="numeric" />
+          <TextField
+            label="ZIP / PIN Code"
+            value={f.zip}
+            onChange={set("zip")}
+            inputMode="numeric"
+          />
           <div className="sm:col-span-2">
             <Field label="Address">
               <Textarea

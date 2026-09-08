@@ -110,9 +110,7 @@ export function nextOrderNumber(db: DB) {
 }
 
 export function paidFor(db: DB, order: Order) {
-  const extra = db.payments
-    .filter((p) => p.orderId === order.id)
-    .reduce((s, p) => s + p.amount, 0);
+  const extra = db.payments.filter((p) => p.orderId === order.id).reduce((s, p) => s + p.amount, 0);
   return (order.advance || 0) + extra;
 }
 

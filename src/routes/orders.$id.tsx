@@ -85,7 +85,10 @@ function BillPage() {
       subtitle={`${order.orderNumber} · ${order.clientName}`}
       actions={
         <>
-          <Select value={order.status} onValueChange={(v) => updateStatus(order.id, v as OrderStatus)}>
+          <Select
+            value={order.status}
+            onValueChange={(v) => updateStatus(order.id, v as OrderStatus)}
+          >
             <SelectTrigger className="h-10 w-36 rounded-xl">
               <SelectValue />
             </SelectTrigger>
@@ -205,21 +208,19 @@ function BillPage() {
                   {order.notes ? <p className="mt-2 text-sm">{order.notes}</p> : null}
                 </div>
                 <div className="text-right">
-                    <p className="text-xs uppercase text-muted-foreground">Amount</p>
-                  <p className="font-display text-2xl font-semibold">
-                    {money(order.price, cur)}
-                  </p>
+                  <p className="text-xs uppercase text-muted-foreground">Amount</p>
+                  <p className="font-display text-2xl font-semibold">{money(order.price, cur)}</p>
                 </div>
               </div>
             </section>
 
             <section className="ml-auto max-w-xs py-6 text-sm">
-                <Row label="Total amount" value={money(order.price, cur)} />
-                <Row label="Advance paid" value={money(paid, cur)} />
-                <div className="mt-2 flex items-center justify-between border-t border-border pt-2 font-display text-xl font-semibold">
-                  <span>Balance</span>
-                  <span>{money(due, cur)}</span>
-                </div>
+              <Row label="Total amount" value={money(order.price, cur)} />
+              <Row label="Advance paid" value={money(paid, cur)} />
+              <div className="mt-2 flex items-center justify-between border-t border-border pt-2 font-display text-xl font-semibold">
+                <span>Balance</span>
+                <span>{money(due, cur)}</span>
+              </div>
             </section>
           </>
         ) : (

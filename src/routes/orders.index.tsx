@@ -73,7 +73,11 @@ function OrdersPage() {
           All status
         </button>
         {STATUSES.map((s) => (
-          <button key={s} className={`${chip(status === s)} capitalize`} onClick={() => setStatus(s)}>
+          <button
+            key={s}
+            className={`${chip(status === s)} capitalize`}
+            onClick={() => setStatus(s)}
+          >
             {s}
           </button>
         ))}
@@ -91,11 +95,7 @@ function OrdersPage() {
               className="card-soft flex items-center gap-4 p-4 transition-colors hover:bg-accent/40"
             >
               {o.photo ? (
-                <img
-                  src={o.photo}
-                  alt={o.itemName}
-                  className="h-16 w-16 rounded-lg object-cover"
-                />
+                <img src={o.photo} alt={o.itemName} className="h-16 w-16 rounded-lg object-cover" />
               ) : (
                 <div className="flex h-16 w-16 items-center justify-center rounded-lg bg-muted text-xs text-muted-foreground">
                   No photo

@@ -30,7 +30,9 @@ function Reports() {
     acc[o.orderDate] = (acc[o.orderDate] ?? 0) + (o.price || 0);
     return acc;
   }, {});
-  const days = Object.entries(byDay).sort((a, b) => (a[0] < b[0] ? 1 : -1)).slice(0, 10);
+  const days = Object.entries(byDay)
+    .sort((a, b) => (a[0] < b[0] ? 1 : -1))
+    .slice(0, 10);
 
   return (
     <AppShell title="Reports" subtitle="Sales and workload at a glance">
