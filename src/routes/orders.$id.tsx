@@ -377,10 +377,20 @@ function BillPage() {
           <Sheet kind={sheet} />
         )}
       </div>
-
-
+      {editing ? (
+        <div className="no-print mx-auto mt-5 max-w-3xl">
+          <OrderEditor order={order} onDone={() => setEditing(false)} />
+        </div>
+      ) : null}
 
       <div className="no-print mx-auto mt-5 flex max-w-3xl flex-wrap gap-3">
+        <Button
+          variant={editing ? "default" : "outline"}
+          className="rounded-xl"
+          onClick={() => setEditing((v) => !v)}
+        >
+          <Pencil className="mr-2 h-4 w-4" /> {editing ? "Close editor" : "Edit order"}
+        </Button>
         <Button asChild variant="outline" className="rounded-xl">
           <Link to="/clients/$id" params={{ id: order.clientId }}>
             Open client
@@ -390,6 +400,7 @@ function BillPage() {
           <Link to="/payments">Record payment</Link>
         </Button>
         <Button
+
           variant="ghost"
           className="rounded-xl text-destructive"
           onClick={() => {
