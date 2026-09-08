@@ -1,7 +1,9 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { Printer, Download, Share2, Trash2, MessageCircle } from "lucide-react";
+import { toPng } from "html-to-image";
+import { Printer, Download, Share2, Trash2, MessageCircle, Image as ImageIcon } from "lucide-react";
+
 import { AppShell } from "@/components/AppShell";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
