@@ -208,7 +208,7 @@ function BillPage() {
           </section>
         ) : null}
 
-        {kind === "bill" ? null : (
+        {(
           <section className="py-6">
             <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
               Measurements
