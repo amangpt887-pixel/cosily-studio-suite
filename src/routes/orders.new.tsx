@@ -1,7 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
-import { ImagePlus } from "lucide-react";
+import { ImagePlus, Printer } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { Field, TextField } from "@/components/Field";
 import { Button } from "@/components/ui/button";
@@ -65,7 +65,7 @@ function NewOrder() {
     setPhoto(await fileToDataUrl(file));
   }
 
-  function save() {
+  function save(andPrint = false) {
     if (!client) {
       toast.error("Choose a client first");
       return;
@@ -95,7 +95,11 @@ function NewOrder() {
       ],
     }));
     toast.success("Order saved");
-    navigate({ to: "/orders/$id", params: { id } });
+    navigate({
+      to: "/orders/$id",
+      params: { id },
+      search: andPrint ? { print: "true" } : {},
+    });
   }
 
   return (
@@ -230,8 +234,15 @@ function NewOrder() {
       </div>
 
       <div className="no-print sticky bottom-16 mt-5 flex gap-3 lg:bottom-4">
-        <Button onClick={save} className="h-12 flex-1 rounded-xl text-base sm:flex-none sm:px-10">
+        <Button onClick={() => save()} className="h-12 flex-1 rounded-xl text-base sm:flex-none sm:px-10">
           Save order
+        </Button>
+        <Button
+          variant="outline"
+          onClick={() => save(true)}
+          className="h-12 flex-1 rounded-xl text-base sm:flex-none sm:px-8"
+        >
+          <Printer className="mr-2 h-4 w-4" /> Save & Print
         </Button>
       </div>
     </AppShell>

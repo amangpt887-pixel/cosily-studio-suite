@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Printer, Download, Share2, Trash2, MessageCircle } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
@@ -15,7 +15,12 @@ import {
 import { useDB, setDB, money, balanceFor, paidFor } from "@/lib/store";
 import { MEASUREMENT_FIELDS, type OrderStatus } from "@/lib/types";
 
+type OrderSearch = { print?: string | undefined };
+
 export const Route = createFileRoute("/orders/$id")({
+  validateSearch: (search: Record<string, unknown>): OrderSearch => ({
+    print: typeof search["print"] === "string" ? search["print"] : undefined,
+  }),
   head: () => ({
     meta: [
       { title: "Bill & Order — Cosily Designer Studio" },
@@ -29,10 +34,19 @@ export const Route = createFileRoute("/orders/$id")({
 
 function BillPage() {
   const { id } = Route.useParams();
+  const search = Route.useSearch();
   const db = useDB();
   const navigate = useNavigate();
   const [sheet, setSheet] = useState<"bill" | "measurement">("bill");
   const order = db.orders.find((o) => o.id === id);
+
+  useEffect(() => {
+    if (search.print === "true") {
+      const t = setTimeout(() => window.print(), 500);
+      return () => clearTimeout(t);
+    }
+    return undefined;
+  }, [search.print]);
 
   if (!order) {
     return (
