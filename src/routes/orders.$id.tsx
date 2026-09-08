@@ -15,7 +15,12 @@ import {
 import { useDB, setDB, money, balanceFor, paidFor } from "@/lib/store";
 import { MEASUREMENT_FIELDS, type OrderStatus } from "@/lib/types";
 
+type OrderSearch = { print?: string | undefined };
+
 export const Route = createFileRoute("/orders/$id")({
+  validateSearch: (search: Record<string, unknown>): OrderSearch => ({
+    print: typeof search["print"] === "string" ? search["print"] : undefined,
+  }),
   head: () => ({
     meta: [
       { title: "Bill & Order — Cosily Designer Studio" },
