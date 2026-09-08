@@ -51,8 +51,6 @@ function NewOrder() {
   const [orderDate, setOrderDate] = useState(today);
   const [deliveryDate, setDeliveryDate] = useState("");
   const [itemName, setItemName] = useState("");
-  const [color, setColor] = useState("");
-  const [quantity, setQuantity] = useState("1");
   const [status, setStatus] = useState<OrderStatus>("pending");
   const [notes, setNotes] = useState("");
   const [photo, setPhoto] = useState<string | undefined>(undefined);
@@ -91,8 +89,8 @@ function NewOrder() {
           clientName: client.name,
           phone: client.phone,
           itemName,
-          color,
-          quantity: Number(quantity) || 1,
+          color: "",
+          quantity: 1,
           ...(photo ? { photo } : {}),
           notes,
           status,
@@ -146,13 +144,6 @@ function NewOrder() {
               type="date"
             />
             <TextField label="Item Name" value={itemName} onChange={setItemName} />
-            <TextField label="Color" value={color} onChange={setColor} />
-            <TextField
-              label="Quantity"
-              value={quantity}
-              onChange={setQuantity}
-              inputMode="numeric"
-            />
             <Field label="Order Status">
               <Select value={status} onValueChange={(v) => setStatus(v as OrderStatus)}>
                 <SelectTrigger className="h-11 rounded-xl">

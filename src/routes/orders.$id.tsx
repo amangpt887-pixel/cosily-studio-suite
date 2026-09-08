@@ -58,7 +58,7 @@ function BillPage() {
     `${s.shopName}`,
     `Bill ${order.orderNumber} · ${order.orderDate}`,
     `${order.clientName}`,
-    `${order.itemName}${order.color ? ` (${order.color})` : ""} × ${order.quantity}`,
+    `${order.itemName}`,
     `Total: ${money(order.price, cur)}`,
     `Paid: ${money(paid, cur)} · Balance: ${money(due, cur)}`,
     s.thankYou,
@@ -200,11 +200,6 @@ function BillPage() {
                 ) : null}
                 <div className="min-w-[200px] flex-1">
                   <p className="font-display text-2xl font-semibold">{order.itemName}</p>
-                  <p className="text-sm text-muted-foreground">
-                    {[order.color && `Colour: ${order.color}`, `Qty: ${order.quantity}`]
-                      .filter(Boolean)
-                      .join(" · ")}
-                  </p>
                   {order.notes ? <p className="mt-2 text-sm">{order.notes}</p> : null}
                 </div>
                 <div className="text-right">
