@@ -58,7 +58,6 @@ function BillPage() {
     `${s.shopName}`,
     `Bill ${order.orderNumber} · ${order.orderDate}`,
     `${order.clientName}`,
-    `${order.itemName}`,
     `Total: ${money(order.price, cur)}`,
     `Paid: ${money(paid, cur)} · Balance: ${money(due, cur)}`,
     s.thankYou,
@@ -194,13 +193,12 @@ function BillPage() {
                 {order.photo ? (
                   <img
                     src={order.photo}
-                    alt={order.itemName}
+                    alt="Design"
                     className="h-28 w-28 rounded-xl object-cover"
                   />
                 ) : null}
                 <div className="min-w-[200px] flex-1">
-                  <p className="font-display text-2xl font-semibold">{order.itemName}</p>
-                  {order.notes ? <p className="mt-2 text-sm">{order.notes}</p> : null}
+                  {order.notes ? <p className="text-sm">{order.notes}</p> : null}
                 </div>
                 <div className="text-right">
                   <p className="text-xs uppercase text-muted-foreground">Amount</p>

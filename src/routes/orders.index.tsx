@@ -103,14 +103,12 @@ function OrdersPage() {
               )}
               <div className="min-w-0 flex-1">
                 <div className="flex items-center justify-between gap-2">
-                  <p className="truncate font-medium">{o.itemName || "Order"}</p>
+                  <p className="truncate font-medium">{o.clientName}</p>
                   <Badge variant="secondary" className="capitalize">
                     {o.status}
                   </Badge>
                 </div>
-                <p className="truncate text-sm text-muted-foreground">
-                  {o.clientName} · {o.orderNumber}
-                </p>
+                <p className="truncate text-sm text-muted-foreground">{o.orderNumber}</p>
                 <p className="text-xs text-muted-foreground">
                   Due {o.deliveryDate || "—"} · balance{" "}
                   {money(balanceFor(db, o), db.settings.currency)}
