@@ -71,6 +71,7 @@ function NewOrder() {
   const autoNumber = useMemo(() => nextOrderNumber(db), [db]);
   const client = db.clients.find((c) => c.id === clientId);
   const showPayment = isBilling(department);
+  const workshop = isWorkshop(department);
   const balance = Math.max(0, (Number(price) || 0) - (Number(advance) || 0));
 
   async function pickPhoto(file?: File) {
