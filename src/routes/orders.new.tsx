@@ -225,6 +225,38 @@ function NewOrder() {
           </div>
         </div>
 
+        {workshop ? (
+          <div className="card-soft p-5">
+            <h2 className="mb-1 text-lg font-semibold">Measurements</h2>
+            <p className="mb-4 text-sm text-muted-foreground">
+              {client
+                ? `Saved sizes for ${client.name}`
+                : "Choose a client to see their saved sizes"}
+            </p>
+            {client?.measurements ? (
+              <div className="grid grid-cols-2 gap-x-8 gap-y-1 sm:grid-cols-3">
+                {MEASUREMENT_FIELDS.map((f) => (
+                  <div key={f.key} className="flex justify-between border-b border-border py-1.5">
+                    <span className="text-sm text-muted-foreground">{f.label}</span>
+                    <span className="text-sm font-medium">
+                      {client.measurements?.[f.key] || "—"}
+                    </span>
+                  </div>
+                ))}
+                {client.measurements.notes ? (
+                  <p className="col-span-full mt-2 text-sm">{client.measurements.notes}</p>
+                ) : null}
+              </div>
+            ) : (
+              <p className="text-sm text-muted-foreground">
+                {client
+                  ? "No measurements saved yet — add them from the client page."
+                  : "No client selected."}
+              </p>
+            )}
+          </div>
+        ) : null}
+
         {showPayment ? (
           <div className="card-soft p-5">
             <h2 className="mb-4 text-lg font-semibold">Payment</h2>
