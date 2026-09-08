@@ -5,22 +5,20 @@ import { AppShell } from "@/components/AppShell";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { useDB, money, balanceFor, isBilling } from "@/lib/store";
-import { DEPARTMENTS } from "@/lib/types";
+import { useDB, money, balanceFor } from "@/lib/store";
 
-type OrderSearch = { dept?: string | undefined; status?: string | undefined };
+type OrderSearch = { status?: string | undefined };
 
 export const Route = createFileRoute("/orders/")({
   validateSearch: (search: Record<string, unknown>): OrderSearch => ({
-    dept: typeof search["dept"] === "string" ? search["dept"] : undefined,
     status: typeof search["status"] === "string" ? search["status"] : undefined,
   }),
   head: () => ({
     meta: [
       { title: "Orders — Cosily Designer Studio" },
-      { name: "description", content: "Track boutique orders by department and delivery status." },
+      { name: "description", content: "Track boutique orders by delivery status." },
       { property: "og:title", content: "Orders — Cosily Designer Studio" },
-      { property: "og:description", content: "Track orders by department and delivery status." },
+      { property: "og:description", content: "Track orders by delivery status." },
     ],
   }),
   component: OrdersPage,
@@ -32,12 +30,10 @@ function OrdersPage() {
   const db = useDB();
   const search = Route.useSearch();
   const [q, setQ] = useState("");
-  const [dept, setDept] = useState(search.dept ?? "");
   const [status, setStatus] = useState(search.status ?? "");
   const term = q.trim().toLowerCase();
 
   const list = [...db.orders].reverse().filter((o) => {
-    if (dept && o.department !== dept) return false;
     if (status && o.status !== status) return false;
     if (!term) return true;
     return (
@@ -73,16 +69,6 @@ function OrdersPage() {
       />
 
       <div className="mt-4 flex flex-wrap gap-2">
-        <button className={chip(!dept)} onClick={() => setDept("")}>
-          All departments
-        </button>
-        {DEPARTMENTS.map((d) => (
-          <button key={d} className={chip(dept === d)} onClick={() => setDept(d)}>
-            {d}
-          </button>
-        ))}
-      </div>
-      <div className="mt-2 flex flex-wrap gap-2">
         <button className={chip(!status)} onClick={() => setStatus("")}>
           All status
         </button>
@@ -126,10 +112,8 @@ function OrdersPage() {
                   {o.clientName} · {o.orderNumber}
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  {o.department} · due {o.deliveryDate || "—"}
-                  {isBilling(o.department)
-                    ? ` · balance ${money(balanceFor(db, o), db.settings.currency)}`
-                    : ""}
+                  Due {o.deliveryDate || "—"} · balance{" "}
+                  {money(balanceFor(db, o), db.settings.currency)}
                 </p>
               </div>
             </Link>
