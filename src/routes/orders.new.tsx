@@ -50,7 +50,6 @@ function NewOrder() {
   const [orderNumber, setOrderNumber] = useState("");
   const [orderDate, setOrderDate] = useState(today);
   const [deliveryDate, setDeliveryDate] = useState("");
-  const [itemName, setItemName] = useState("");
   const [status, setStatus] = useState<OrderStatus>("pending");
   const [notes, setNotes] = useState("");
   const [photo, setPhoto] = useState<string | undefined>(undefined);
@@ -71,10 +70,6 @@ function NewOrder() {
       toast.error("Choose a client first");
       return;
     }
-    if (!itemName.trim()) {
-      toast.error("Item name is required");
-      return;
-    }
     const id = uid();
     setDB((d) => ({
       ...d,
@@ -88,7 +83,7 @@ function NewOrder() {
           clientId: client.id,
           clientName: client.name,
           phone: client.phone,
-          itemName,
+          itemName: "",
           color: "",
           quantity: 1,
           ...(photo ? { photo } : {}),
@@ -143,7 +138,6 @@ function NewOrder() {
               onChange={setDeliveryDate}
               type="date"
             />
-            <TextField label="Item Name" value={itemName} onChange={setItemName} />
             <Field label="Order Status">
               <Select value={status} onValueChange={(v) => setStatus(v as OrderStatus)}>
                 <SelectTrigger className="h-11 rounded-xl">
