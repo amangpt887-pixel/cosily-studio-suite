@@ -1,7 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
-import { ImagePlus } from "lucide-react";
+import { ImagePlus, Printer } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { Field, TextField } from "@/components/Field";
 import { Button } from "@/components/ui/button";
