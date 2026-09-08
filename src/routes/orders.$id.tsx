@@ -37,7 +37,17 @@ function BillPage() {
   const search = Route.useSearch();
   const db = useDB();
   const navigate = useNavigate();
-  const [sheet, setSheet] = useState<"bill" | "measurement">("bill");
+  const [sheet, setSheet] = useState<"bill" | "measurement" | "designer">("bill");
+  const [printBoth, setPrintBoth] = useState(false);
+
+  useEffect(() => {
+    if (!printBoth) return undefined;
+    const t = setTimeout(() => {
+      window.print();
+      setPrintBoth(false);
+    }, 200);
+    return () => clearTimeout(t);
+  }, [printBoth]);
   const order = db.orders.find((o) => o.id === id);
 
   useEffect(() => {
