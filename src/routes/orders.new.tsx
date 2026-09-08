@@ -65,7 +65,7 @@ function NewOrder() {
     setPhoto(await fileToDataUrl(file));
   }
 
-  function save() {
+  function save(andPrint = false) {
     if (!client) {
       toast.error("Choose a client first");
       return;
@@ -95,7 +95,11 @@ function NewOrder() {
       ],
     }));
     toast.success("Order saved");
-    navigate({ to: "/orders/$id", params: { id } });
+    navigate({
+      to: "/orders/$id",
+      params: { id },
+      search: andPrint ? { print: "true" } : {},
+    });
   }
 
   return (
