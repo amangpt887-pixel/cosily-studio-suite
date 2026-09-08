@@ -5,7 +5,7 @@ import { AppShell } from "@/components/AppShell";
 import { Field } from "@/components/Field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { useDB, setDB, uid, money, balanceFor, paidFor, isBilling } from "@/lib/store";
+import { useDB, setDB, uid, money, balanceFor, paidFor } from "@/lib/store";
 
 export const Route = createFileRoute("/payments")({
   head: () => ({
@@ -22,7 +22,7 @@ export const Route = createFileRoute("/payments")({
 function Payments() {
   const db = useDB();
   const cur = db.settings.currency;
-  const billing = db.orders.filter((o) => isBilling(o.department));
+  const billing = db.orders;
   const dueOrders = billing.filter((o) => balanceFor(db, o) > 0);
   const totalDue = dueOrders.reduce((s, o) => s + balanceFor(db, o), 0);
   const collected = billing.reduce((s, o) => s + paidFor(db, o), 0);

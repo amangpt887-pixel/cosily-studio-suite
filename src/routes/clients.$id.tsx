@@ -104,7 +104,7 @@ function ClientProfile() {
                     </Badge>
                   </div>
                   <p className="text-xs text-muted-foreground">
-                    {o.orderNumber} · {o.department}
+                    {o.orderNumber}
                   </p>
                   <p className="mt-1 text-sm">
                     {money(o.price, db.settings.currency)} · balance{" "}
