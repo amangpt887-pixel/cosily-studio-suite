@@ -1,7 +1,9 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { Printer, Download, Share2, Trash2, MessageCircle } from "lucide-react";
+import { toPng } from "html-to-image";
+import { Printer, Download, Share2, Trash2, MessageCircle, Image as ImageIcon } from "lucide-react";
+
 import { AppShell } from "@/components/AppShell";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -39,6 +41,41 @@ function BillPage() {
   const navigate = useNavigate();
   const [sheet, setSheet] = useState<"bill" | "measurement" | "designer">("bill");
   const [printBoth, setPrintBoth] = useState(false);
+  const sheetRef = useRef<HTMLDivElement>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function makeImage(action: "download" | "share") {
+    const node = sheetRef.current;
+    if (!node) return;
+    setBusy(true);
+    try {
+      const dataUrl = await toPng(node, {
+        pixelRatio: 2,
+        backgroundColor: "#ffffff",
+        filter: (el) =>
+          !(el instanceof HTMLElement && el.classList?.contains("no-print")),
+      });
+      const name = `${order?.orderNumber ?? "bill"}-${sheet}.png`;
+      if (action === "share" && navigator.canShare) {
+        const blob = await (await fetch(dataUrl)).blob();
+        const file = new File([blob], name, { type: "image/png" });
+        if (navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], title: name });
+          return;
+        }
+      }
+      const a = document.createElement("a");
+      a.href = dataUrl;
+      a.download = name;
+      a.click();
+      toast.success("Picture saved");
+    } catch {
+      toast.error("Could not create the picture");
+    } finally {
+      setBusy(false);
+    }
+  }
+
 
   useEffect(() => {
     if (!printBoth) return undefined;
@@ -311,17 +348,36 @@ function BillPage() {
         <Button variant="outline" className="rounded-xl" onClick={() => setPrintBoth(true)}>
           <Printer className="mr-2 h-4 w-4" /> Print both copies
         </Button>
+        <Button
+          variant="outline"
+          className="rounded-xl"
+          disabled={busy}
+          onClick={() => makeImage("download")}
+        >
+          <ImageIcon className="mr-2 h-4 w-4" /> Save as picture
+        </Button>
+        <Button
+          variant="outline"
+          className="rounded-xl"
+          disabled={busy}
+          onClick={() => makeImage("share")}
+        >
+          <Share2 className="mr-2 h-4 w-4" /> Share picture
+        </Button>
       </div>
 
-      {printBoth ? (
-        <div className="space-y-6">
-          <Sheet kind="bill" />
-          <div className="page-break" />
-          <Sheet kind="designer" />
-        </div>
-      ) : (
-        <Sheet kind={sheet} />
-      )}
+      <div ref={sheetRef}>
+        {printBoth ? (
+          <div className="space-y-6">
+            <Sheet kind="bill" />
+            <div className="page-break" />
+            <Sheet kind="designer" />
+          </div>
+        ) : (
+          <Sheet kind={sheet} />
+        )}
+      </div>
+
 
 
       <div className="no-print mx-auto mt-5 flex max-w-3xl flex-wrap gap-3">
