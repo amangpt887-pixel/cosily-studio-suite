@@ -14,22 +14,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  useDB,
-  setDB,
-  uid,
-  nextOrderNumber,
-  isBilling,
-  isWorkshop,
-  fileToDataUrl,
-  money,
-} from "@/lib/store";
-import {
-  DEPARTMENTS,
-  MEASUREMENT_FIELDS,
-  type Department,
-  type OrderStatus,
-} from "@/lib/types";
+import { useDB, setDB, uid, nextOrderNumber, fileToDataUrl, money } from "@/lib/store";
+import { MEASUREMENT_FIELDS, type OrderStatus } from "@/lib/types";
 
 type NewOrderSearch = { client?: string | undefined };
 
@@ -40,9 +26,15 @@ export const Route = createFileRoute("/orders/new")({
   head: () => ({
     meta: [
       { title: "New Order — Cosily Designer Studio" },
-      { name: "description", content: "Create a boutique order with design photo and department." },
+      {
+        name: "description",
+        content: "Create a boutique order with design photo and measurements.",
+      },
       { property: "og:title", content: "New Order — Cosily Designer Studio" },
-      { property: "og:description", content: "Create an order with design photo and department." },
+      {
+        property: "og:description",
+        content: "Create an order with design photo and measurements.",
+      },
     ],
   }),
   component: NewOrder,
@@ -61,7 +53,6 @@ function NewOrder() {
   const [itemName, setItemName] = useState("");
   const [color, setColor] = useState("");
   const [quantity, setQuantity] = useState("1");
-  const [department, setDepartment] = useState<Department>("Billing / Sales");
   const [status, setStatus] = useState<OrderStatus>("pending");
   const [notes, setNotes] = useState("");
   const [photo, setPhoto] = useState<string | undefined>(undefined);
@@ -70,8 +61,6 @@ function NewOrder() {
 
   const autoNumber = useMemo(() => nextOrderNumber(db), [db]);
   const client = db.clients.find((c) => c.id === clientId);
-  const showPayment = isBilling(department);
-  const workshop = isWorkshop(department);
   const balance = Math.max(0, (Number(price) || 0) - (Number(advance) || 0));
 
   async function pickPhoto(file?: File) {
@@ -105,11 +94,10 @@ function NewOrder() {
           color,
           quantity: Number(quantity) || 1,
           ...(photo ? { photo } : {}),
-          department,
           notes,
           status,
-          price: showPayment ? Number(price) || 0 : 0,
-          advance: showPayment ? Number(advance) || 0 : 0,
+          price: Number(price) || 0,
+          advance: Number(advance) || 0,
         },
       ],
     }));
@@ -136,36 +124,20 @@ function NewOrder() {
                 </SelectContent>
               </Select>
             </Field>
-            {workshop ? null : (
-              <Field label="Phone Number">
-                <Input
-                  readOnly
-                  value={client?.phone ?? ""}
-                  placeholder="Auto-filled from client"
-                  className="h-11 rounded-xl bg-muted"
-                />
-              </Field>
-            )}
+            <Field label="Phone Number">
+              <Input
+                readOnly
+                value={client?.phone ?? ""}
+                placeholder="Auto-filled from client"
+                className="h-11 rounded-xl bg-muted"
+              />
+            </Field>
             <TextField
               label="Order Number"
               value={orderNumber}
               onChange={setOrderNumber}
               placeholder={autoNumber}
             />
-            <Field label="Department / Order Type">
-              <Select value={department} onValueChange={(v) => setDepartment(v as Department)}>
-                <SelectTrigger className="h-11 rounded-xl">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {DEPARTMENTS.map((d) => (
-                    <SelectItem key={d} value={d}>
-                      {d}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </Field>
             <TextField label="Order Date" value={orderDate} onChange={setOrderDate} type="date" />
             <TextField
               label="Delivery Date"
@@ -225,64 +197,51 @@ function NewOrder() {
           </div>
         </div>
 
-        {workshop ? (
-          <div className="card-soft p-5">
-            <h2 className="mb-1 text-lg font-semibold">Measurements</h2>
-            <p className="mb-4 text-sm text-muted-foreground">
-              {client
-                ? `Saved sizes for ${client.name}`
-                : "Choose a client to see their saved sizes"}
-            </p>
-            {client?.measurements ? (
-              <div className="grid grid-cols-2 gap-x-8 gap-y-1 sm:grid-cols-3">
-                {MEASUREMENT_FIELDS.map((f) => (
-                  <div key={f.key} className="flex justify-between border-b border-border py-1.5">
-                    <span className="text-sm text-muted-foreground">{f.label}</span>
-                    <span className="text-sm font-medium">
-                      {client.measurements?.[f.key] || "—"}
-                    </span>
-                  </div>
-                ))}
-                {client.measurements.notes ? (
-                  <p className="col-span-full mt-2 text-sm">{client.measurements.notes}</p>
-                ) : null}
-              </div>
-            ) : (
-              <p className="text-sm text-muted-foreground">
-                {client
-                  ? "No measurements saved yet — add them from the client page."
-                  : "No client selected."}
-              </p>
-            )}
-          </div>
-        ) : null}
-
-        {showPayment ? (
-          <div className="card-soft p-5">
-            <h2 className="mb-4 text-lg font-semibold">Payment</h2>
-            <div className="grid gap-4 sm:grid-cols-3">
-              <TextField label="Price" value={price} onChange={setPrice} inputMode="decimal" />
-              <TextField
-                label="Advance Paid"
-                value={advance}
-                onChange={setAdvance}
-                inputMode="decimal"
-              />
-              <Field label="Balance">
-                <Input
-                  readOnly
-                  value={money(balance, db.settings.currency)}
-                  className="h-11 rounded-xl bg-muted"
-                />
-              </Field>
-            </div>
-          </div>
-        ) : (
-          <p className="rounded-xl border border-border bg-muted/50 px-4 py-3 text-sm text-muted-foreground">
-            Payment fields are hidden for {department}. Switch to Billing / Sales to add price and
-            advance.
+        <div className="card-soft p-5">
+          <h2 className="mb-1 text-lg font-semibold">Measurements</h2>
+          <p className="mb-4 text-sm text-muted-foreground">
+            {client ? `Saved sizes for ${client.name}` : "Choose a client to see their saved sizes"}
           </p>
-        )}
+          {client?.measurements ? (
+            <div className="grid grid-cols-2 gap-x-8 gap-y-1 sm:grid-cols-3">
+              {MEASUREMENT_FIELDS.map((f) => (
+                <div key={f.key} className="flex justify-between border-b border-border py-1.5">
+                  <span className="text-sm text-muted-foreground">{f.label}</span>
+                  <span className="text-sm font-medium">{client.measurements?.[f.key] || "—"}</span>
+                </div>
+              ))}
+              {client.measurements.notes ? (
+                <p className="col-span-full mt-2 text-sm">{client.measurements.notes}</p>
+              ) : null}
+            </div>
+          ) : (
+            <p className="text-sm text-muted-foreground">
+              {client
+                ? "No measurements saved yet — add them from the client page."
+                : "No client selected."}
+            </p>
+          )}
+        </div>
+
+        <div className="card-soft p-5">
+          <h2 className="mb-4 text-lg font-semibold">Payment</h2>
+          <div className="grid gap-4 sm:grid-cols-3">
+            <TextField label="Price" value={price} onChange={setPrice} inputMode="decimal" />
+            <TextField
+              label="Advance Paid"
+              value={advance}
+              onChange={setAdvance}
+              inputMode="decimal"
+            />
+            <Field label="Balance">
+              <Input
+                readOnly
+                value={money(balance, db.settings.currency)}
+                className="h-11 rounded-xl bg-muted"
+              />
+            </Field>
+          </div>
+        </div>
       </div>
 
       <div className="no-print sticky bottom-16 mt-5 flex gap-3 lg:bottom-4">

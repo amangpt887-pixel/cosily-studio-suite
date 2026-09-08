@@ -1,14 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import {
-  UserPlus,
-  Ruler,
-  PackagePlus,
-  Receipt,
-  Search,
-  Wallet,
-  Clock,
-  Palette,
-} from "lucide-react";
+import { UserPlus, Ruler, PackagePlus, Receipt, Search, Wallet, Clock } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { Splash } from "@/components/Splash";
 import { Badge } from "@/components/ui/badge";
@@ -49,7 +40,6 @@ function Dashboard() {
   const today = new Date().toISOString().slice(0, 10);
 
   const pending = db.orders.filter((o) => o.status !== "delivered");
-  const designer = db.orders.filter((o) => o.department === "Designer Department");
   const outstanding = db.orders.reduce((s, o) => s + balanceFor(db, o), 0);
   const todaySales = db.orders
     .filter((o) => o.orderDate === today)
@@ -110,7 +100,7 @@ function Dashboard() {
         </div>
       ) : null}
 
-      <div className="mt-6 grid gap-5 xl:grid-cols-2">
+      <div className="mt-6 grid gap-5">
         <section className="card-soft p-5">
           <div className="mb-3 flex items-center justify-between">
             <h2 className="flex items-center gap-2 text-lg font-semibold">
@@ -143,49 +133,6 @@ function Dashboard() {
                   </Badge>
                 </li>
               ))}
-            </ul>
-          )}
-        </section>
-
-        <section className="card-soft p-5">
-          <div className="mb-3 flex items-center justify-between">
-            <h2 className="flex items-center gap-2 text-lg font-semibold">
-              <Palette className="h-4 w-4" /> Designer department
-            </h2>
-            <Link
-              to="/orders"
-              search={{ dept: "Designer Department" }}
-              className="text-sm text-primary underline"
-            >
-              View all
-            </Link>
-          </div>
-          {designer.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No designer orders yet.</p>
-          ) : (
-            <ul className="divide-y divide-border">
-              {designer
-                .slice(-5)
-                .reverse()
-                .map((o) => (
-                  <li key={o.id} className="flex items-center justify-between gap-3 py-3">
-                    <div className="min-w-0">
-                      <Link
-                        to="/orders/$id"
-                        params={{ id: o.id }}
-                        className="truncate font-medium hover:underline"
-                      >
-                        {o.itemName || "Design"} · {o.clientName}
-                      </Link>
-                      <p className="text-xs text-muted-foreground">
-                        {o.orderNumber} · qty {o.quantity}
-                      </p>
-                    </div>
-                    <Badge variant="secondary" className="capitalize">
-                      {o.status}
-                    </Badge>
-                  </li>
-                ))}
             </ul>
           )}
         </section>

@@ -1,16 +1,3 @@
-export type Department =
-  | "Designer Department"
-  | "Stitching Department"
-  | "Alteration Department"
-  | "Billing / Sales";
-
-export const DEPARTMENTS: Department[] = [
-  "Designer Department",
-  "Stitching Department",
-  "Alteration Department",
-  "Billing / Sales",
-];
-
 export type OrderStatus = "pending" | "ready" | "delivered";
 
 export const MEASUREMENT_FIELDS = [
@@ -67,7 +54,6 @@ export interface Order {
   color: string;
   quantity: number;
   photo?: string;
-  department: Department;
   notes: string;
   status: OrderStatus;
   price: number;
