@@ -41,6 +41,41 @@ function BillPage() {
   const navigate = useNavigate();
   const [sheet, setSheet] = useState<"bill" | "measurement" | "designer">("bill");
   const [printBoth, setPrintBoth] = useState(false);
+  const sheetRef = useRef<HTMLDivElement>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function makeImage(action: "download" | "share") {
+    const node = sheetRef.current;
+    if (!node) return;
+    setBusy(true);
+    try {
+      const dataUrl = await toPng(node, {
+        pixelRatio: 2,
+        backgroundColor: "#ffffff",
+        filter: (el) =>
+          !(el instanceof HTMLElement && el.classList?.contains("no-print")),
+      });
+      const name = `${order?.orderNumber ?? "bill"}-${sheet}.png`;
+      if (action === "share" && navigator.canShare) {
+        const blob = await (await fetch(dataUrl)).blob();
+        const file = new File([blob], name, { type: "image/png" });
+        if (navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], title: name });
+          return;
+        }
+      }
+      const a = document.createElement("a");
+      a.href = dataUrl;
+      a.download = name;
+      a.click();
+      toast.success("Picture saved");
+    } catch {
+      toast.error("Could not create the picture");
+    } finally {
+      setBusy(false);
+    }
+  }
+
 
   useEffect(() => {
     if (!printBoth) return undefined;
