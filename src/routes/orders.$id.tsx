@@ -49,6 +49,8 @@ function BillPage() {
   const [printBoth, setPrintBoth] = useState(false);
   const sheetRef = useRef<HTMLDivElement>(null);
   const [busy, setBusy] = useState(false);
+  const [editing, setEditing] = useState(false);
+
 
   async function makeImage(action: "download" | "share") {
     const node = sheetRef.current;
