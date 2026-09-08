@@ -2,7 +2,13 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { toPng } from "html-to-image";
-import { Printer, Download, Share2, Trash2, MessageCircle, Image as ImageIcon } from "lucide-react";
+import { Printer, Download, Share2, Trash2, MessageCircle, Image as ImageIcon, Pencil, ImagePlus } from "lucide-react";
+import { Field, TextField } from "@/components/Field";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { fileToDataUrl } from "@/lib/store";
+import type { Order } from "@/lib/types";
+
 
 import { AppShell } from "@/components/AppShell";
 import { Badge } from "@/components/ui/badge";
