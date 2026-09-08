@@ -135,14 +135,16 @@ function NewOrder() {
                 </SelectContent>
               </Select>
             </Field>
-            <Field label="Phone Number">
-              <Input
-                readOnly
-                value={client?.phone ?? ""}
-                placeholder="Auto-filled from client"
-                className="h-11 rounded-xl bg-muted"
-              />
-            </Field>
+            {workshop ? null : (
+              <Field label="Phone Number">
+                <Input
+                  readOnly
+                  value={client?.phone ?? ""}
+                  placeholder="Auto-filled from client"
+                  className="h-11 rounded-xl bg-muted"
+                />
+              </Field>
+            )}
             <TextField
               label="Order Number"
               value={orderNumber}
