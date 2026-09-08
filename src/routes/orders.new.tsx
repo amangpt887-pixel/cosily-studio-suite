@@ -14,8 +14,22 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { useDB, setDB, uid, nextOrderNumber, isBilling, fileToDataUrl, money } from "@/lib/store";
-import { DEPARTMENTS, type Department, type OrderStatus } from "@/lib/types";
+import {
+  useDB,
+  setDB,
+  uid,
+  nextOrderNumber,
+  isBilling,
+  isWorkshop,
+  fileToDataUrl,
+  money,
+} from "@/lib/store";
+import {
+  DEPARTMENTS,
+  MEASUREMENT_FIELDS,
+  type Department,
+  type OrderStatus,
+} from "@/lib/types";
 
 type NewOrderSearch = { client?: string | undefined };
 
@@ -57,6 +71,7 @@ function NewOrder() {
   const autoNumber = useMemo(() => nextOrderNumber(db), [db]);
   const client = db.clients.find((c) => c.id === clientId);
   const showPayment = isBilling(department);
+  const workshop = isWorkshop(department);
   const balance = Math.max(0, (Number(price) || 0) - (Number(advance) || 0));
 
   async function pickPhoto(file?: File) {
@@ -121,14 +136,16 @@ function NewOrder() {
                 </SelectContent>
               </Select>
             </Field>
-            <Field label="Phone Number">
-              <Input
-                readOnly
-                value={client?.phone ?? ""}
-                placeholder="Auto-filled from client"
-                className="h-11 rounded-xl bg-muted"
-              />
-            </Field>
+            {workshop ? null : (
+              <Field label="Phone Number">
+                <Input
+                  readOnly
+                  value={client?.phone ?? ""}
+                  placeholder="Auto-filled from client"
+                  className="h-11 rounded-xl bg-muted"
+                />
+              </Field>
+            )}
             <TextField
               label="Order Number"
               value={orderNumber}
@@ -207,6 +224,38 @@ function NewOrder() {
             </div>
           </div>
         </div>
+
+        {workshop ? (
+          <div className="card-soft p-5">
+            <h2 className="mb-1 text-lg font-semibold">Measurements</h2>
+            <p className="mb-4 text-sm text-muted-foreground">
+              {client
+                ? `Saved sizes for ${client.name}`
+                : "Choose a client to see their saved sizes"}
+            </p>
+            {client?.measurements ? (
+              <div className="grid grid-cols-2 gap-x-8 gap-y-1 sm:grid-cols-3">
+                {MEASUREMENT_FIELDS.map((f) => (
+                  <div key={f.key} className="flex justify-between border-b border-border py-1.5">
+                    <span className="text-sm text-muted-foreground">{f.label}</span>
+                    <span className="text-sm font-medium">
+                      {client.measurements?.[f.key] || "—"}
+                    </span>
+                  </div>
+                ))}
+                {client.measurements.notes ? (
+                  <p className="col-span-full mt-2 text-sm">{client.measurements.notes}</p>
+                ) : null}
+              </div>
+            ) : (
+              <p className="text-sm text-muted-foreground">
+                {client
+                  ? "No measurements saved yet — add them from the client page."
+                  : "No client selected."}
+              </p>
+            )}
+          </div>
+        ) : null}
 
         {showPayment ? (
           <div className="card-soft p-5">

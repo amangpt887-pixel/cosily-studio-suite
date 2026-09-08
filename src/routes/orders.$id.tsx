@@ -12,7 +12,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { useDB, setDB, money, balanceFor, paidFor, isBilling } from "@/lib/store";
+import { useDB, setDB, money, balanceFor, paidFor, isBilling, isWorkshop } from "@/lib/store";
 import { MEASUREMENT_FIELDS, type OrderStatus } from "@/lib/types";
 
 export const Route = createFileRoute("/orders/$id")({
@@ -53,6 +53,7 @@ function BillPage() {
   const paid = paidFor(db, order);
   const due = balanceFor(db, order);
   const showMoney = isBilling(order.department);
+  const workshop = isWorkshop(order.department);
   const wa = (client?.whatsapp || order.phone || "").replace(/\D/g, "");
 
   const shareText = [
@@ -162,17 +163,21 @@ function BillPage() {
         <section className="grid gap-6 border-b border-border py-6 sm:grid-cols-2">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-              Billed to
+              {workshop ? "Client" : "Billed to"}
             </p>
             <p className="mt-1 font-medium">{order.clientName}</p>
-            <p className="text-sm text-muted-foreground">{order.phone}</p>
-            {client ? (
-              <p className="text-sm text-muted-foreground">
-                {[client.address, client.city, client.state, client.zip, client.country]
-                  .filter(Boolean)
-                  .join(", ")}
-              </p>
-            ) : null}
+            {workshop ? null : (
+              <>
+                <p className="text-sm text-muted-foreground">{order.phone}</p>
+                {client ? (
+                  <p className="text-sm text-muted-foreground">
+                    {[client.address, client.city, client.state, client.zip, client.country]
+                      .filter(Boolean)
+                      .join(", ")}
+                  </p>
+                ) : null}
+              </>
+            )}
           </div>
           <div className="sm:text-right">
             <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
@@ -226,9 +231,37 @@ function BillPage() {
                   <span>{money(due, cur)}</span>
                 </div>
               </section>
+            ) : workshop ? (
+              <section className="py-6">
+                <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                  Measurements
+                </p>
+                {client?.measurements ? (
+                  <div className="grid grid-cols-2 gap-x-8 gap-y-2 sm:grid-cols-3">
+                    {MEASUREMENT_FIELDS.map((f) => (
+                      <div
+                        key={f.key}
+                        className="flex justify-between border-b border-border py-1.5"
+                      >
+                        <span className="text-sm text-muted-foreground">{f.label}</span>
+                        <span className="text-sm font-medium">
+                          {client.measurements?.[f.key] || "—"}
+                        </span>
+                      </div>
+                    ))}
+                    {client.measurements.notes ? (
+                      <p className="col-span-full mt-3 text-sm">{client.measurements.notes}</p>
+                    ) : null}
+                  </div>
+                ) : (
+                  <p className="text-sm text-muted-foreground">
+                    No measurements saved for this client yet.
+                  </p>
+                )}
+              </section>
             ) : (
               <p className="py-6 text-sm text-muted-foreground">
-                Design job sheet — no payment details for {order.department}.
+                Job sheet — no payment details for {order.department}.
               </p>
             )}
           </>
