@@ -163,7 +163,7 @@ function BillPage() {
         <section className="grid gap-6 border-b border-border py-6 sm:grid-cols-2">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-              Billed to
+              {workshop ? "Client" : "Billed to"}
             </p>
             <p className="mt-1 font-medium">{order.clientName}</p>
             {workshop ? null : (
