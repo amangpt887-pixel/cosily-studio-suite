@@ -165,14 +165,18 @@ function BillPage() {
               Billed to
             </p>
             <p className="mt-1 font-medium">{order.clientName}</p>
-            <p className="text-sm text-muted-foreground">{order.phone}</p>
-            {client ? (
-              <p className="text-sm text-muted-foreground">
-                {[client.address, client.city, client.state, client.zip, client.country]
-                  .filter(Boolean)
-                  .join(", ")}
-              </p>
-            ) : null}
+            {workshop ? null : (
+              <>
+                <p className="text-sm text-muted-foreground">{order.phone}</p>
+                {client ? (
+                  <p className="text-sm text-muted-foreground">
+                    {[client.address, client.city, client.state, client.zip, client.country]
+                      .filter(Boolean)
+                      .join(", ")}
+                  </p>
+                ) : null}
+              </>
+            )}
           </div>
           <div className="sm:text-right">
             <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
