@@ -12,7 +12,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { useDB, setDB, money, balanceFor, paidFor, isBilling } from "@/lib/store";
+import { useDB, setDB, money, balanceFor, paidFor, isBilling, isWorkshop } from "@/lib/store";
 import { MEASUREMENT_FIELDS, type OrderStatus } from "@/lib/types";
 
 export const Route = createFileRoute("/orders/$id")({
