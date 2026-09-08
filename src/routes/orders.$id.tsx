@@ -53,6 +53,7 @@ function BillPage() {
   const paid = paidFor(db, order);
   const due = balanceFor(db, order);
   const showMoney = isBilling(order.department);
+  const workshop = isWorkshop(order.department);
   const wa = (client?.whatsapp || order.phone || "").replace(/\D/g, "");
 
   const shareText = [
