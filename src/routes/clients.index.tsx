@@ -62,19 +62,37 @@ function ClientsPage() {
           {list.map((c) => {
             const orders = db.orders.filter((o) => o.clientId === c.id).length;
             return (
-              <Link
+              <div
                 key={c.id}
-                to="/clients/$id"
-                params={{ id: c.id }}
-                className="card-soft p-4 transition-colors hover:bg-accent/40"
+                className="card-soft group flex flex-col justify-between p-4 transition-colors hover:bg-accent/40"
               >
-                <p className="font-display text-xl font-semibold">{c.name}</p>
-                <p className="text-sm text-muted-foreground">{c.phone || "No phone"}</p>
-                <p className="mt-2 text-xs text-muted-foreground">
-                  {[c.city, c.state].filter(Boolean).join(", ") || "—"} · {orders} order(s) ·{" "}
-                  {c.measurements ? "measurements saved" : "no measurements"}
-                </p>
-              </Link>
+                <div className="flex items-start justify-between gap-3">
+                  <Link to="/clients/$id" params={{ id: c.id }} className="min-w-0 flex-1">
+                    <p className="font-display text-xl font-semibold">{c.name}</p>
+                    <p className="text-sm text-muted-foreground">{c.phone || "No phone"}</p>
+                  </Link>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="shrink-0 rounded-full text-muted-foreground hover:text-destructive"
+                    onClick={() => {
+                      if (window.confirm(`Delete client "${c.name}"?`)) {
+                        setDB((d) => ({ ...d, clients: d.clients.filter((x) => x.id !== c.id) }));
+                        toast.success("Client deleted");
+                      }
+                    }}
+                    aria-label="Delete client"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
+                </div>
+                <Link to="/clients/$id" params={{ id: c.id }} className="mt-2 block">
+                  <p className="text-xs text-muted-foreground">
+                    {[c.city, c.state].filter(Boolean).join(", ") || "—"} · {orders} order(s) ·{" "}
+                    {c.measurements ? "measurements saved" : "no measurements"}
+                  </p>
+                </Link>
+              </div>
             );
           })}
         </div>
