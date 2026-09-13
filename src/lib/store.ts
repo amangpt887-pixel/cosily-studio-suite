@@ -1,10 +1,11 @@
 import { useSyncExternalStore } from "react";
-import type { Client, Order, Payment, Settings } from "./types";
+import type { Client, Expense, Order, Payment, Settings } from "./types";
 
 export interface DB {
   clients: Client[];
   orders: Order[];
   payments: Payment[];
+  expenses: Expense[];
   settings: Settings;
 }
 

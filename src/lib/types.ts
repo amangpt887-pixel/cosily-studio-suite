@@ -79,6 +79,17 @@ export interface Payment {
   note: string;
 }
 
+export const EXPENSE_CATEGORIES = ["Lace", "Button", "Handmade", "Chamois", "Other"] as const;
+
+export interface Expense {
+  id: string;
+  orderId: string;
+  date: string;
+  category: string;
+  note: string;
+  amount: number;
+}
+
 export interface Settings {
   shopName: string;
   tagline: string;
