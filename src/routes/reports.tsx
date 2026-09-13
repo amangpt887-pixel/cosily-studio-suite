@@ -42,6 +42,19 @@ function Reports() {
     .sort((a, b) => (a[0] < b[0] ? 1 : -1))
     .slice(0, period === "daily" ? 14 : period === "monthly" ? 12 : 10);
 
+  const paymentsByDate = db.payments.reduce<Record<string, number>>((acc, p) => {
+    if (!p.date) return acc;
+    acc[p.date] = (acc[p.date] || 0) + (p.amount || 0);
+    return acc;
+  }, {});
+
+  const dailyKeys = Array.from(
+    new Set([...db.orders.map((o) => o.orderDate), ...db.payments.map((p) => p.date)]),
+  )
+    .filter(Boolean)
+    .sort((a, b) => (a < b ? 1 : -1))
+    .slice(0, 30);
+
   const clientName = (id: string) => db.clients.find((c) => c.id === id)?.name ?? "—";
   const orderRows = [...db.orders].sort((a, b) =>
     (b.orderDate + b.orderNumber).localeCompare(a.orderDate + a.orderNumber),
@@ -50,9 +63,23 @@ function Reports() {
   const periodLabel =
     period === "daily" ? "Daily" : period === "monthly" ? "Monthly" : "Yearly";
 
+  function printReports() {
+    window.print();
+  }
+
   return (
     <AppShell title="Reports" subtitle="Sales and workload at a glance">
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="no-print mb-4 flex justify-end">
+        <button
+          type="button"
+          onClick={printReports}
+          className="rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground"
+        >
+          Print report
+        </button>
+      </div>
+
+      <div className="report-print grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Stat label="Orders today" value={String(todayOrders.length)} />
         <Stat
           label="Sales today"
@@ -133,6 +160,46 @@ function Reports() {
           )}
         </section>
       </div>
+
+      <section className="card-soft mt-5 p-5">
+        <h2 className="text-lg font-semibold">Daily orders & payments</h2>
+        {dailyKeys.length === 0 ? (
+          <p className="mt-2 text-sm text-muted-foreground">No daily data recorded yet.</p>
+        ) : (
+          <div className="mt-3 overflow-x-auto">
+            <table className="w-full min-w-[560px] text-sm">
+              <thead>
+                <tr className="border-b border-border text-left text-xs uppercase tracking-wide text-muted-foreground">
+                  <th className="py-2 pr-3">Date</th>
+                  <th className="py-2 pr-3 text-right">Orders</th>
+                  <th className="py-2 pr-3 text-right">Total sales</th>
+                  <th className="py-2 pr-3 text-right">Payments collected</th>
+                  <th className="py-2 text-right">Balance pending</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {dailyKeys.map((date) => {
+                  const dayOrders = db.orders.filter((o) => o.orderDate === date);
+                  const daySales = dayOrders.reduce((s, o) => s + (o.price || 0), 0);
+                  const dayCollected = paymentsByDate[date] || 0;
+                  const dayBalance = dayOrders.reduce((s, o) => s + balanceFor(db, o), 0);
+                  return (
+                    <tr key={date}>
+                      <td className="py-2.5 pr-3 font-medium">{date}</td>
+                      <td className="py-2.5 pr-3 text-right">{dayOrders.length}</td>
+                      <td className="py-2.5 pr-3 text-right">{money(daySales, cur)}</td>
+                      <td className="py-2.5 pr-3 text-right text-emerald-600">{money(dayCollected, cur)}</td>
+                      <td className={`py-2.5 text-right font-medium ${dayBalance > 0 ? "text-rose-600" : ""}`}>
+                        {money(dayBalance, cur)}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
 
       <section className="card-soft mt-5 p-5">
         <h2 className="text-lg font-semibold">Orders & payment details</h2>
