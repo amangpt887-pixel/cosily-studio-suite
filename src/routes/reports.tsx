@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { AppShell } from "@/components/AppShell";
 import { useDB, money, balanceFor, paidFor } from "@/lib/store";
@@ -25,14 +26,24 @@ function Reports() {
   const totalCollected = db.orders.reduce((s, o) => s + paidFor(db, o), 0);
   const totalDue = db.orders.reduce((s, o) => s + balanceFor(db, o), 0);
 
-  const byDay = [...db.orders].reduce<Record<string, number>>((acc, o) => {
+  const [period, setPeriod] = useState<"daily" | "monthly" | "yearly">("daily");
+  const keyLen = period === "daily" ? 10 : period === "monthly" ? 7 : 4;
+
+  const grouped = db.orders.reduce<Record<string, { total: number; count: number }>>((acc, o) => {
     if (!o.orderDate) return acc;
-    acc[o.orderDate] = (acc[o.orderDate] ?? 0) + (o.price || 0);
+    const k = o.orderDate.slice(0, keyLen);
+    const row = acc[k] ?? { total: 0, count: 0 };
+    row.total += o.price || 0;
+    row.count += 1;
+    acc[k] = row;
     return acc;
   }, {});
-  const days = Object.entries(byDay)
+  const rows = Object.entries(grouped)
     .sort((a, b) => (a[0] < b[0] ? 1 : -1))
-    .slice(0, 10);
+    .slice(0, period === "daily" ? 14 : period === "monthly" ? 12 : 10);
+
+  const periodLabel =
+    period === "daily" ? "Daily" : period === "monthly" ? "Monthly" : "Yearly";
 
   return (
     <AppShell title="Reports" subtitle="Sales and workload at a glance">
