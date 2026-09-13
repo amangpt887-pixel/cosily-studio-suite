@@ -216,7 +216,7 @@ function MeasurementForm({ client }: { client: Client }) {
       ...d,
       clients: d.clients.map((c) => {
         if (c.id !== client.id) return c;
-        if (active?.id === "self") return { ...c, measurements: data };
+        if (!active || active.id === "self") return { ...c, measurements: data };
         return {
           ...c,
           profiles: (c.profiles ?? []).map((p) =>

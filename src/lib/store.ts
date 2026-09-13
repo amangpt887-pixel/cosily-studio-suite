@@ -116,10 +116,9 @@ export interface SizeProfile {
 }
 
 export function sizeProfiles(client: Client): SizeProfile[] {
-  const list: SizeProfile[] = [];
-  if (client.measurements) {
-    list.push({ id: "self", label: client.name, measurements: client.measurements });
-  }
+  const list: SizeProfile[] = [
+    { id: "self", label: client.name, measurements: client.measurements ?? {} },
+  ];
   for (const p of client.profiles ?? []) list.push(p);
   return list;
 }
