@@ -14,7 +14,15 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { useDB, setDB, uid, nextOrderNumber, fileToDataUrl, money } from "@/lib/store";
+import {
+  useDB,
+  setDB,
+  uid,
+  nextOrderNumber,
+  fileToDataUrl,
+  money,
+  sizeProfiles,
+} from "@/lib/store";
 import { MEASUREMENT_FIELDS, type OrderStatus } from "@/lib/types";
 
 type NewOrderSearch = { client?: string | undefined };
@@ -47,6 +55,7 @@ function NewOrder() {
   const today = new Date().toISOString().slice(0, 10);
 
   const [clientId, setClientId] = useState(search.client ?? "");
+  const [profileId, setProfileId] = useState("self");
   const [orderNumber, setOrderNumber] = useState("");
   const [orderDate, setOrderDate] = useState(today);
   const [deliveryDate, setDeliveryDate] = useState("");
@@ -58,6 +67,8 @@ function NewOrder() {
 
   const autoNumber = useMemo(() => nextOrderNumber(db), [db]);
   const client = db.clients.find((c) => c.id === clientId);
+  const profiles = client ? sizeProfiles(client) : [];
+  const activeProfile = profiles.find((p) => p.id === profileId) ?? profiles[0];
   const balance = Math.max(0, (Number(price) || 0) - (Number(advance) || 0));
 
   async function pickPhoto(file?: File) {
@@ -91,6 +102,9 @@ function NewOrder() {
           status,
           price: Number(price) || 0,
           advance: Number(advance) || 0,
+          ...(activeProfile && activeProfile.id !== "self"
+            ? { profileId: activeProfile.id, profileLabel: activeProfile.label }
+            : {}),
         },
       ],
     }));
@@ -108,7 +122,13 @@ function NewOrder() {
         <div className="card-soft p-5">
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Client">
-              <Select value={clientId} onValueChange={setClientId}>
+              <Select
+                value={clientId}
+                onValueChange={(v) => {
+                  setClientId(v);
+                  setProfileId("self");
+                }}
+              >
                 <SelectTrigger className="h-11 rounded-xl">
                   <SelectValue placeholder="Choose a saved client" />
                 </SelectTrigger>
@@ -129,6 +149,22 @@ function NewOrder() {
                 className="h-11 rounded-xl bg-muted"
               />
             </Field>
+            {profiles.length > 1 ? (
+              <Field label="Size for">
+                <Select value={profileId} onValueChange={setProfileId}>
+                  <SelectTrigger className="h-11 rounded-xl">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {profiles.map((p) => (
+                      <SelectItem key={p.id} value={p.id}>
+                        {p.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </Field>
+            ) : null}
             <TextField
               label="Order Number"
               value={orderNumber}
@@ -189,18 +225,22 @@ function NewOrder() {
         <div className="card-soft p-5">
           <h2 className="mb-1 text-lg font-semibold">Measurements</h2>
           <p className="mb-4 text-sm text-muted-foreground">
-            {client ? `Saved sizes for ${client.name}` : "Choose a client to see their saved sizes"}
+            {client
+              ? `Saved sizes for ${activeProfile?.label ?? client.name}${activeProfile && activeProfile.id !== "self" ? ` (${client.name})` : ""}`
+              : "Choose a client to see their saved sizes"}
           </p>
-          {client?.measurements ? (
+          {activeProfile ? (
             <div className="grid grid-cols-2 gap-x-8 gap-y-1 sm:grid-cols-3">
               {MEASUREMENT_FIELDS.map((f) => (
                 <div key={f.key} className="flex justify-between border-b border-border py-1.5">
                   <span className="text-sm text-muted-foreground">{f.label}</span>
-                  <span className="text-sm font-medium">{client.measurements?.[f.key] || "—"}</span>
+                  <span className="text-sm font-medium">
+                    {activeProfile.measurements?.[f.key] || "—"}
+                  </span>
                 </div>
               ))}
-              {client.measurements.notes ? (
-                <p className="col-span-full mt-2 text-sm">{client.measurements.notes}</p>
+              {activeProfile.measurements?.notes ? (
+                <p className="col-span-full mt-2 text-sm">{activeProfile.measurements.notes}</p>
               ) : null}
             </div>
           ) : (

@@ -20,7 +20,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { useDB, setDB, money, balanceFor, paidFor } from "@/lib/store";
+import { useDB, setDB, money, balanceFor, paidFor, sizeProfiles } from "@/lib/store";
 import { MEASUREMENT_FIELDS, type OrderStatus } from "@/lib/types";
 
 type OrderSearch = { print?: string | undefined };
@@ -253,32 +253,36 @@ function BillPage() {
           </section>
         ) : null}
 
-        {(
-          <section className="py-6">
-            <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-              Measurements
-            </p>
-            {client?.measurements ? (
+        <section className="py-6">
+          <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+            Measurements{o.profileLabel ? ` — ${o.profileLabel}` : ""}
+          </p>
+          {(() => {
+            const prof = client
+              ? (sizeProfiles(client).find((x) => x.id === (o.profileId ?? "self")) ??
+                sizeProfiles(client)[0])
+              : undefined;
+            return prof ? (
               <div className="grid grid-cols-2 gap-x-8 gap-y-2 sm:grid-cols-3">
                 {MEASUREMENT_FIELDS.map((f) => (
                   <div key={f.key} className="flex justify-between border-b border-border py-1.5">
                     <span className="text-sm text-muted-foreground">{f.label}</span>
                     <span className="text-sm font-medium">
-                      {client.measurements?.[f.key] || "—"}
+                      {prof.measurements?.[f.key] || "—"}
                     </span>
                   </div>
                 ))}
-                {client.measurements.notes ? (
-                  <p className="col-span-full mt-3 text-sm">{client.measurements.notes}</p>
+                {prof.measurements?.notes ? (
+                  <p className="col-span-full mt-3 text-sm">{prof.measurements.notes}</p>
                 ) : null}
               </div>
             ) : (
               <p className="text-sm text-muted-foreground">
                 No measurements saved for this client yet.
               </p>
-            )}
-          </section>
-        )}
+            );
+          })()}
+        </section>
 
         <footer className="border-t border-border pt-6 text-center">
           <p className="font-display text-lg">

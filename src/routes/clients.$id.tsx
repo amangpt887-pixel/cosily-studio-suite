@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Phone, MessageCircle, Printer, Trash2 } from "lucide-react";
+import { Phone, MessageCircle, Printer, Trash2, Plus } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { Field, TextField } from "@/components/Field";
 import { Badge } from "@/components/ui/badge";
@@ -9,7 +9,14 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useDB, setDB, money, balanceFor } from "@/lib/store";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { useDB, setDB, money, balanceFor, uid, sizeProfiles } from "@/lib/store";
 import { MEASUREMENT_FIELDS, type Client, type Measurements } from "@/lib/types";
 
 export const Route = createFileRoute("/clients/$id")({
@@ -190,28 +197,125 @@ function DetailsForm({ client }: { client: Client }) {
 
 function MeasurementForm({ client }: { client: Client }) {
   const db = useDB();
-  const [m, setM] = useState<Measurements>(client.measurements ?? {});
+  const profiles = sizeProfiles(client);
+  const [activeId, setActiveId] = useState(profiles[0]?.id ?? "self");
+  const active = profiles.find((p) => p.id === activeId) ?? profiles[0];
+  const [m, setM] = useState<Measurements>(active?.measurements ?? {});
+  const [adding, setAdding] = useState(false);
+  const [newLabel, setNewLabel] = useState("");
+
+  function selectProfile(id: string) {
+    const p = profiles.find((x) => x.id === id);
+    setActiveId(id);
+    setM(p?.measurements ?? {});
+  }
 
   function save() {
+    const data = { ...m, updatedAt: new Date().toISOString() };
     setDB((d) => ({
       ...d,
-      clients: d.clients.map((c) =>
-        c.id === client.id
-          ? { ...c, measurements: { ...m, updatedAt: new Date().toISOString() } }
-          : c,
-      ),
+      clients: d.clients.map((c) => {
+        if (c.id !== client.id) return c;
+        if (active?.id === "self") return { ...c, measurements: data };
+        return {
+          ...c,
+          profiles: (c.profiles ?? []).map((p) =>
+            p.id === active?.id ? { ...p, measurements: data } : p,
+          ),
+        };
+      }),
     }));
     toast.success("Measurements saved");
   }
 
+  function addProfile() {
+    const label = newLabel.trim();
+    if (!label) {
+      toast.error("Enter a name, e.g. Daughter, Sister");
+      return;
+    }
+    const id = uid();
+    setDB((d) => ({
+      ...d,
+      clients: d.clients.map((c) =>
+        c.id === client.id
+          ? { ...c, profiles: [...(c.profiles ?? []), { id, label, measurements: {} }] }
+          : c,
+      ),
+    }));
+    toast.success(`Size profile "${label}" added`);
+    setNewLabel("");
+    setAdding(false);
+    setActiveId(id);
+    setM({});
+  }
+
+  function deleteProfile() {
+    if (!active || active.id === "self") return;
+    if (!window.confirm(`Delete size profile "${active.label}"?`)) return;
+    setDB((d) => ({
+      ...d,
+      clients: d.clients.map((c) =>
+        c.id === client.id
+          ? { ...c, profiles: (c.profiles ?? []).filter((p) => p.id !== active.id) }
+          : c,
+      ),
+    }));
+    toast.success("Size profile deleted");
+    selectProfile("self");
+  }
+
   return (
     <div>
+      <div className="no-print mb-4 flex flex-wrap items-center gap-3">
+        <Select value={active?.id ?? "self"} onValueChange={selectProfile}>
+          <SelectTrigger className="h-11 w-56 rounded-xl">
+            <SelectValue placeholder="Whose size?" />
+          </SelectTrigger>
+          <SelectContent>
+            {profiles.map((p) => (
+              <SelectItem key={p.id} value={p.id}>
+                {p.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <Button variant="outline" className="rounded-xl" onClick={() => setAdding((v) => !v)}>
+          <Plus className="mr-2 h-4 w-4" /> Add size (daughter, sister…)
+        </Button>
+        {active && active.id !== "self" ? (
+          <Button
+            variant="ghost"
+            className="rounded-xl text-destructive"
+            onClick={deleteProfile}
+          >
+            <Trash2 className="mr-2 h-4 w-4" /> Delete this size
+          </Button>
+        ) : null}
+      </div>
+
+      {adding ? (
+        <div className="no-print mb-4 flex flex-wrap items-center gap-3">
+          <Input
+            value={newLabel}
+            onChange={(e) => setNewLabel(e.target.value)}
+            placeholder="Name, e.g. Daughter / Sister"
+            className="h-11 w-56 rounded-xl"
+          />
+          <Button onClick={addProfile} className="h-11 rounded-xl">
+            Save name
+          </Button>
+        </div>
+      ) : null}
+
       <div className="print-sheet card-soft p-5">
         <div className="mb-4 border-b border-border pb-4">
           <p className="hidden font-display text-2xl font-semibold print:block">
             {db.settings.shopName} — Measurement Sheet
           </p>
-          <p className="font-display text-xl font-semibold">{client.name}</p>
+          <p className="font-display text-xl font-semibold">
+            {active && active.id !== "self" ? `${active.label} (${client.name})` : client.name}
+          </p>
           <p className="text-sm text-muted-foreground">{client.phone}</p>
         </div>
         <div className="grid gap-4 sm:grid-cols-3 xl:grid-cols-4">

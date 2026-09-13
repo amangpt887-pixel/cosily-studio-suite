@@ -27,6 +27,12 @@ export type Measurements = Partial<Record<MeasurementKey, string>> & {
   updatedAt?: string;
 };
 
+export interface MeasurementProfile {
+  id: string;
+  label: string;
+  measurements: Measurements;
+}
+
 export interface Client {
   id: string;
   name: string;
@@ -40,6 +46,7 @@ export interface Client {
   notes: string;
   createdAt: string;
   measurements?: Measurements;
+  profiles?: MeasurementProfile[];
 }
 
 export interface Order {
@@ -58,6 +65,8 @@ export interface Order {
   status: OrderStatus;
   price: number;
   advance: number;
+  profileId?: string;
+  profileLabel?: string;
 }
 
 export interface Payment {
