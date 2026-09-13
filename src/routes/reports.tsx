@@ -42,6 +42,19 @@ function Reports() {
     .sort((a, b) => (a[0] < b[0] ? 1 : -1))
     .slice(0, period === "daily" ? 14 : period === "monthly" ? 12 : 10);
 
+  const paymentsByDate = db.payments.reduce<Record<string, number>>((acc, p) => {
+    if (!p.date) return acc;
+    acc[p.date] = (acc[p.date] || 0) + (p.amount || 0);
+    return acc;
+  }, {});
+
+  const dailyKeys = Array.from(
+    new Set([...db.orders.map((o) => o.orderDate), ...db.payments.map((p) => p.date)]),
+  )
+    .filter(Boolean)
+    .sort((a, b) => (a < b ? 1 : -1))
+    .slice(0, 30);
+
   const clientName = (id: string) => db.clients.find((c) => c.id === id)?.name ?? "—";
   const orderRows = [...db.orders].sort((a, b) =>
     (b.orderDate + b.orderNumber).localeCompare(a.orderDate + a.orderNumber),
