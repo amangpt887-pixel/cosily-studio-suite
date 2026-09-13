@@ -151,4 +151,4 @@ export function fileToDataUrl(file: File): Promise<string> {
   });
 }
 
-export type { Client, Order, Payment, Settings };
+export type { Client, Expense, Order, Payment, Settings };
