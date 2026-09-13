@@ -42,6 +42,11 @@ function Reports() {
     .sort((a, b) => (a[0] < b[0] ? 1 : -1))
     .slice(0, period === "daily" ? 14 : period === "monthly" ? 12 : 10);
 
+  const clientName = (id: string) => db.clients.find((c) => c.id === id)?.name ?? "—";
+  const orderRows = [...db.orders].sort((a, b) =>
+    (b.orderDate + b.orderNumber).localeCompare(a.orderDate + a.orderNumber),
+  );
+
   const periodLabel =
     period === "daily" ? "Daily" : period === "monthly" ? "Monthly" : "Yearly";
 
