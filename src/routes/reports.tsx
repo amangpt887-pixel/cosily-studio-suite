@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { AppShell } from "@/components/AppShell";
 import { useDB, money, balanceFor, paidFor } from "@/lib/store";
@@ -25,14 +26,24 @@ function Reports() {
   const totalCollected = db.orders.reduce((s, o) => s + paidFor(db, o), 0);
   const totalDue = db.orders.reduce((s, o) => s + balanceFor(db, o), 0);
 
-  const byDay = [...db.orders].reduce<Record<string, number>>((acc, o) => {
+  const [period, setPeriod] = useState<"daily" | "monthly" | "yearly">("daily");
+  const keyLen = period === "daily" ? 10 : period === "monthly" ? 7 : 4;
+
+  const grouped = db.orders.reduce<Record<string, { total: number; count: number }>>((acc, o) => {
     if (!o.orderDate) return acc;
-    acc[o.orderDate] = (acc[o.orderDate] ?? 0) + (o.price || 0);
+    const k = o.orderDate.slice(0, keyLen);
+    const row = acc[k] ?? { total: 0, count: 0 };
+    row.total += o.price || 0;
+    row.count += 1;
+    acc[k] = row;
     return acc;
   }, {});
-  const days = Object.entries(byDay)
+  const rows = Object.entries(grouped)
     .sort((a, b) => (a[0] < b[0] ? 1 : -1))
-    .slice(0, 10);
+    .slice(0, period === "daily" ? 14 : period === "monthly" ? 12 : 10);
+
+  const periodLabel =
+    period === "daily" ? "Daily" : period === "monthly" ? "Monthly" : "Yearly";
 
   return (
     <AppShell title="Reports" subtitle="Sales and workload at a glance">
@@ -64,15 +75,38 @@ function Reports() {
         </section>
 
         <section className="card-soft p-5">
-          <h2 className="text-lg font-semibold">Daily sales summary</h2>
-          {days.length === 0 ? (
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-lg font-semibold">{periodLabel} sales summary</h2>
+            <div className="flex rounded-full border border-border p-1">
+              {(["daily", "monthly", "yearly"] as const).map((p) => (
+                <button
+                  key={p}
+                  type="button"
+                  onClick={() => setPeriod(p)}
+                  className={`rounded-full px-3 py-1 text-xs font-semibold capitalize transition ${
+                    period === p
+                      ? "bg-primary text-primary-foreground"
+                      : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {p}
+                </button>
+              ))}
+            </div>
+          </div>
+          {rows.length === 0 ? (
             <p className="mt-2 text-sm text-muted-foreground">No sales recorded yet.</p>
           ) : (
             <ul className="mt-3 divide-y divide-border">
-              {days.map(([day, total]) => (
-                <li key={day} className="flex items-center justify-between py-2.5 text-sm">
-                  <span>{day}</span>
-                  <span className="font-medium">{money(total, cur)}</span>
+              {rows.map(([key, row]) => (
+                <li key={key} className="flex items-center justify-between py-2.5 text-sm">
+                  <span>
+                    {key}
+                    <span className="ml-2 text-xs text-muted-foreground">
+                      {row.count} order{row.count === 1 ? "" : "s"}
+                    </span>
+                  </span>
+                  <span className="font-medium">{money(row.total, cur)}</span>
                 </li>
               ))}
             </ul>
