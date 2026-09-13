@@ -14,7 +14,15 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { useDB, setDB, uid, nextOrderNumber, fileToDataUrl, money } from "@/lib/store";
+import {
+  useDB,
+  setDB,
+  uid,
+  nextOrderNumber,
+  fileToDataUrl,
+  money,
+  sizeProfiles,
+} from "@/lib/store";
 import { MEASUREMENT_FIELDS, type OrderStatus } from "@/lib/types";
 
 type NewOrderSearch = { client?: string | undefined };
@@ -47,6 +55,7 @@ function NewOrder() {
   const today = new Date().toISOString().slice(0, 10);
 
   const [clientId, setClientId] = useState(search.client ?? "");
+  const [profileId, setProfileId] = useState("self");
   const [orderNumber, setOrderNumber] = useState("");
   const [orderDate, setOrderDate] = useState(today);
   const [deliveryDate, setDeliveryDate] = useState("");
@@ -58,6 +67,8 @@ function NewOrder() {
 
   const autoNumber = useMemo(() => nextOrderNumber(db), [db]);
   const client = db.clients.find((c) => c.id === clientId);
+  const profiles = client ? sizeProfiles(client) : [];
+  const activeProfile = profiles.find((p) => p.id === profileId) ?? profiles[0];
   const balance = Math.max(0, (Number(price) || 0) - (Number(advance) || 0));
 
   async function pickPhoto(file?: File) {
