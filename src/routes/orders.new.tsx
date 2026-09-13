@@ -119,7 +119,13 @@ function NewOrder() {
         <div className="card-soft p-5">
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Client">
-              <Select value={clientId} onValueChange={setClientId}>
+              <Select
+                value={clientId}
+                onValueChange={(v) => {
+                  setClientId(v);
+                  setProfileId("self");
+                }}
+              >
                 <SelectTrigger className="h-11 rounded-xl">
                   <SelectValue placeholder="Choose a saved client" />
                 </SelectTrigger>
@@ -140,6 +146,22 @@ function NewOrder() {
                 className="h-11 rounded-xl bg-muted"
               />
             </Field>
+            {profiles.length > 1 ? (
+              <Field label="Size for">
+                <Select value={profileId} onValueChange={setProfileId}>
+                  <SelectTrigger className="h-11 rounded-xl">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {profiles.map((p) => (
+                      <SelectItem key={p.id} value={p.id}>
+                        {p.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </Field>
+            ) : null}
             <TextField
               label="Order Number"
               value={orderNumber}
