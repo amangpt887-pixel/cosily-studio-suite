@@ -15,6 +15,7 @@ export const emptyDB: DB = {
   clients: [],
   orders: [],
   payments: [],
+  expenses: [],
   settings: {
     shopName: "Cosily Designer Studio",
     tagline: "Bespoke tailoring & design",
@@ -131,6 +132,14 @@ export function paidFor(db: DB, order: Order) {
 
 export function balanceFor(db: DB, order: Order) {
   return Math.max(0, (order.price || 0) - paidFor(db, order));
+}
+
+export function expensesFor(db: DB, orderId: string) {
+  return (db.expenses ?? []).filter((e) => e.orderId === orderId);
+}
+
+export function expenseTotalFor(db: DB, orderId: string) {
+  return expensesFor(db, orderId).reduce((s, e) => s + (e.amount || 0), 0);
 }
 
 export function fileToDataUrl(file: File): Promise<string> {
