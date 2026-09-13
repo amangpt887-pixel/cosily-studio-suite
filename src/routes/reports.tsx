@@ -162,6 +162,46 @@ function Reports() {
       </div>
 
       <section className="card-soft mt-5 p-5">
+        <h2 className="text-lg font-semibold">Daily orders & payments</h2>
+        {dailyKeys.length === 0 ? (
+          <p className="mt-2 text-sm text-muted-foreground">No daily data recorded yet.</p>
+        ) : (
+          <div className="mt-3 overflow-x-auto">
+            <table className="w-full min-w-[560px] text-sm">
+              <thead>
+                <tr className="border-b border-border text-left text-xs uppercase tracking-wide text-muted-foreground">
+                  <th className="py-2 pr-3">Date</th>
+                  <th className="py-2 pr-3 text-right">Orders</th>
+                  <th className="py-2 pr-3 text-right">Total sales</th>
+                  <th className="py-2 pr-3 text-right">Payments collected</th>
+                  <th className="py-2 text-right">Balance pending</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {dailyKeys.map((date) => {
+                  const dayOrders = db.orders.filter((o) => o.orderDate === date);
+                  const daySales = dayOrders.reduce((s, o) => s + (o.price || 0), 0);
+                  const dayCollected = paymentsByDate[date] || 0;
+                  const dayBalance = dayOrders.reduce((s, o) => s + balanceFor(db, o), 0);
+                  return (
+                    <tr key={date}>
+                      <td className="py-2.5 pr-3 font-medium">{date}</td>
+                      <td className="py-2.5 pr-3 text-right">{dayOrders.length}</td>
+                      <td className="py-2.5 pr-3 text-right">{money(daySales, cur)}</td>
+                      <td className="py-2.5 pr-3 text-right text-emerald-600">{money(dayCollected, cur)}</td>
+                      <td className={`py-2.5 text-right font-medium ${dayBalance > 0 ? "text-rose-600" : ""}`}>
+                        {money(dayBalance, cur)}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+
+      <section className="card-soft mt-5 p-5">
         <h2 className="text-lg font-semibold">Orders & payment details</h2>
         {orderRows.length === 0 ? (
           <p className="mt-2 text-sm text-muted-foreground">No orders yet.</p>
