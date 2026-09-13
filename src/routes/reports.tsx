@@ -133,6 +133,46 @@ function Reports() {
           )}
         </section>
       </div>
+
+      <section className="card-soft mt-5 p-5">
+        <h2 className="text-lg font-semibold">Orders & payment details</h2>
+        {orderRows.length === 0 ? (
+          <p className="mt-2 text-sm text-muted-foreground">No orders yet.</p>
+        ) : (
+          <div className="mt-3 overflow-x-auto">
+            <table className="w-full min-w-[560px] text-sm">
+              <thead>
+                <tr className="border-b border-border text-left text-xs uppercase tracking-wide text-muted-foreground">
+                  <th className="py-2 pr-3">Order</th>
+                  <th className="py-2 pr-3">Date</th>
+                  <th className="py-2 pr-3">Client</th>
+                  <th className="py-2 pr-3 text-right">Total</th>
+                  <th className="py-2 pr-3 text-right">Paid</th>
+                  <th className="py-2 text-right">Balance</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {orderRows.map((o) => {
+                  const paid = paidFor(db, o);
+                  const bal = balanceFor(db, o);
+                  return (
+                    <tr key={o.id}>
+                      <td className="py-2.5 pr-3 font-medium">{o.orderNumber}</td>
+                      <td className="py-2.5 pr-3">{o.orderDate}</td>
+                      <td className="py-2.5 pr-3">{clientName(o.clientId)}</td>
+                      <td className="py-2.5 pr-3 text-right">{money(o.price || 0, cur)}</td>
+                      <td className="py-2.5 pr-3 text-right text-emerald-600">{money(paid, cur)}</td>
+                      <td className={`py-2.5 text-right font-medium ${bal > 0 ? "text-rose-600" : ""}`}>
+                        {money(bal, cur)}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
     </AppShell>
   );
 }
