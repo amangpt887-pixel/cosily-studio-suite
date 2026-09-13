@@ -73,10 +73,25 @@ function Reports() {
 
       <div className="mt-6 grid gap-5 xl:grid-cols-2">
         <section className="card-soft p-5">
-          <h2 className="text-lg font-semibold">Outstanding</h2>
-          <p className="mt-3 text-sm text-muted-foreground">
-            Outstanding balance across all orders: <strong>{money(totalDue, cur)}</strong>
-          </p>
+          <h2 className="text-lg font-semibold">Payments</h2>
+          <dl className="mt-3 space-y-2 text-sm">
+            <div className="flex justify-between">
+              <dt className="text-muted-foreground">Total billed</dt>
+              <dd className="font-medium">{money(db.orders.reduce((s, o) => s + (o.price || 0), 0), cur)}</dd>
+            </div>
+            <div className="flex justify-between">
+              <dt className="text-muted-foreground">Collected</dt>
+              <dd className="font-medium text-emerald-600">{money(totalCollected, cur)}</dd>
+            </div>
+            <div className="flex justify-between">
+              <dt className="text-muted-foreground">Outstanding balance</dt>
+              <dd className="font-medium text-rose-600">{money(totalDue, cur)}</dd>
+            </div>
+            <div className="flex justify-between border-t border-border pt-2">
+              <dt className="text-muted-foreground">Orders with pending payment</dt>
+              <dd className="font-medium">{db.orders.filter((o) => balanceFor(db, o) > 0).length}</dd>
+            </div>
+          </dl>
         </section>
 
         <section className="card-soft p-5">
