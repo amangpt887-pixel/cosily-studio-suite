@@ -75,15 +75,38 @@ function Reports() {
         </section>
 
         <section className="card-soft p-5">
-          <h2 className="text-lg font-semibold">Daily sales summary</h2>
-          {days.length === 0 ? (
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-lg font-semibold">{periodLabel} sales summary</h2>
+            <div className="flex rounded-full border border-border p-1">
+              {(["daily", "monthly", "yearly"] as const).map((p) => (
+                <button
+                  key={p}
+                  type="button"
+                  onClick={() => setPeriod(p)}
+                  className={`rounded-full px-3 py-1 text-xs font-semibold capitalize transition ${
+                    period === p
+                      ? "bg-primary text-primary-foreground"
+                      : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {p}
+                </button>
+              ))}
+            </div>
+          </div>
+          {rows.length === 0 ? (
             <p className="mt-2 text-sm text-muted-foreground">No sales recorded yet.</p>
           ) : (
             <ul className="mt-3 divide-y divide-border">
-              {days.map(([day, total]) => (
-                <li key={day} className="flex items-center justify-between py-2.5 text-sm">
-                  <span>{day}</span>
-                  <span className="font-medium">{money(total, cur)}</span>
+              {rows.map(([key, row]) => (
+                <li key={key} className="flex items-center justify-between py-2.5 text-sm">
+                  <span>
+                    {key}
+                    <span className="ml-2 text-xs text-muted-foreground">
+                      {row.count} order{row.count === 1 ? "" : "s"}
+                    </span>
+                  </span>
+                  <span className="font-medium">{money(row.total, cur)}</span>
                 </li>
               ))}
             </ul>
