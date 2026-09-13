@@ -258,20 +258,37 @@ function BillPage() {
             <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
               Measurements
             </p>
-            {client?.measurements ? (
-              <div className="grid grid-cols-2 gap-x-8 gap-y-2 sm:grid-cols-3">
-                {MEASUREMENT_FIELDS.map((f) => (
-                  <div key={f.key} className="flex justify-between border-b border-border py-1.5">
-                    <span className="text-sm text-muted-foreground">{f.label}</span>
-                    <span className="text-sm font-medium">
-                      {client.measurements?.[f.key] || "—"}
-                    </span>
-                  </div>
-                ))}
-                {client.measurements.notes ? (
-                  <p className="col-span-full mt-3 text-sm">{client.measurements.notes}</p>
-                ) : null}
-              </div>
+            {(() => {
+              const prof = client
+                ? (sizeProfiles(client).find((x) => x.id === (o.profileId ?? "self")) ??
+                  sizeProfiles(client)[0])
+                : undefined;
+              return prof ? (
+                <div className="grid grid-cols-2 gap-x-8 gap-y-2 sm:grid-cols-3">
+                  {o.profileLabel ? (
+                    <p className="col-span-full mb-1 text-sm font-medium">
+                      Size: {o.profileLabel}
+                    </p>
+                  ) : null}
+                  {MEASUREMENT_FIELDS.map((f) => (
+                    <div key={f.key} className="flex justify-between border-b border-border py-1.5">
+                      <span className="text-sm text-muted-foreground">{f.label}</span>
+                      <span className="text-sm font-medium">
+                        {prof.measurements?.[f.key] || "—"}
+                      </span>
+                    </div>
+                  ))}
+                  {prof.measurements?.notes ? (
+                    <p className="col-span-full mt-3 text-sm">{prof.measurements.notes}</p>
+                  ) : null}
+                </div>
+              ) : null;
+            })()}
+            {false ? (
+              <div />
+            ) : null}
+            {!client?.measurements && !(client?.profiles?.length) ? (
+              <div className="grid grid-cols-2 gap-x-8 gap-y-2 sm:grid-cols-3" />
             ) : (
               <p className="text-sm text-muted-foreground">
                 No measurements saved for this client yet.
