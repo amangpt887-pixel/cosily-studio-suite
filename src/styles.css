@@ -185,4 +185,9 @@
     page-break-after: always;
     height: 0;
   }
+
+  .card-soft {
+    box-shadow: none !important;
+    border: 1px solid #ddd !important;
+  }
 }
