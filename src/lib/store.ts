@@ -109,6 +109,21 @@ export function nextOrderNumber(db: DB) {
   return `${prefix}-${year}-${String(count).padStart(4, "0")}`;
 }
 
+export interface SizeProfile {
+  id: string;
+  label: string;
+  measurements: import("./types").Measurements;
+}
+
+export function sizeProfiles(client: Client): SizeProfile[] {
+  const list: SizeProfile[] = [];
+  if (client.measurements) {
+    list.push({ id: "self", label: client.name, measurements: client.measurements });
+  }
+  for (const p of client.profiles ?? []) list.push(p);
+  return list;
+}
+
 export function paidFor(db: DB, order: Order) {
   const extra = db.payments.filter((p) => p.orderId === order.id).reduce((s, p) => s + p.amount, 0);
   return (order.advance || 0) + extra;
