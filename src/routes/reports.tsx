@@ -63,9 +63,23 @@ function Reports() {
   const periodLabel =
     period === "daily" ? "Daily" : period === "monthly" ? "Monthly" : "Yearly";
 
+  function printReports() {
+    window.print();
+  }
+
   return (
     <AppShell title="Reports" subtitle="Sales and workload at a glance">
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="no-print mb-4 flex justify-end">
+        <button
+          type="button"
+          onClick={printReports}
+          className="rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground"
+        >
+          Print report
+        </button>
+      </div>
+
+      <div className="report-print grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Stat label="Orders today" value={String(todayOrders.length)} />
         <Stat
           label="Sales today"
