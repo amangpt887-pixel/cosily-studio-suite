@@ -102,6 +102,9 @@ function NewOrder() {
           status,
           price: Number(price) || 0,
           advance: Number(advance) || 0,
+          ...(activeProfile && activeProfile.id !== "self"
+            ? { profileId: activeProfile.id, profileLabel: activeProfile.label }
+            : {}),
         },
       ],
     }));
