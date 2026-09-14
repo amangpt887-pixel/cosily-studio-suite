@@ -239,6 +239,7 @@ function Reports() {
         )}
       </section>
 
+      <ReportFinancials />
     </AppShell>
   );
 }
