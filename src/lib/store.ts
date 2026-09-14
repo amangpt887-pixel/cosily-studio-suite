@@ -1,11 +1,12 @@
 import { useSyncExternalStore } from "react";
-import type { Client, Expense, Order, Payment, Settings } from "./types";
+import type { Client, Expense, FixedExpense, Order, Payment, Settings } from "./types";
 
 export interface DB {
   clients: Client[];
   orders: Order[];
   payments: Payment[];
   expenses: Expense[];
+  fixedExpenses: FixedExpense[];
   settings: Settings;
 }
 
@@ -16,6 +17,7 @@ export const emptyDB: DB = {
   orders: [],
   payments: [],
   expenses: [],
+  fixedExpenses: [],
   settings: {
     shopName: "Cosily Designer Studio",
     tagline: "Bespoke tailoring & design",
