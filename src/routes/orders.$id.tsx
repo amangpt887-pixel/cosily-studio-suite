@@ -445,9 +445,11 @@ function BillPage() {
           <Sheet kind={sheet} />
         )}
       </div>
-      <div className="no-print mx-auto mt-5 max-w-3xl">
-        <ExpensesPanel fixedOrderId={order.id} />
-      </div>
+      {sheet === "bill" ? (
+        <div className="no-print mx-auto mt-5 max-w-3xl">
+          <ExpensesPanel fixedOrderId={order.id} />
+        </div>
+      ) : null}
 
       {editing ? (
         <div className="no-print mx-auto mt-5 max-w-3xl">
