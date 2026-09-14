@@ -20,7 +20,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { useDB, setDB, money, balanceFor, paidFor, sizeProfiles } from "@/lib/store";
+import { useDB, setDB, money, balanceFor, paidFor, sizeProfiles, expensesFor, expenseTotalFor } from "@/lib/store";
 import { MEASUREMENT_FIELDS, type OrderStatus } from "@/lib/types";
 
 type OrderSearch = { print?: string | undefined };
