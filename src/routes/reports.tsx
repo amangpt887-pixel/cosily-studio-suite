@@ -139,25 +139,7 @@ function Reports() {
         </section>
 
         <section className="card-soft p-5">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-lg font-semibold">{periodLabel} sales summary</h2>
-            <div className="flex rounded-full border border-border p-1">
-              {(["daily", "monthly", "yearly"] as const).map((p) => (
-                <button
-                  key={p}
-                  type="button"
-                  onClick={() => setPeriod(p)}
-                  className={`rounded-full px-3 py-1 text-xs font-semibold capitalize transition ${
-                    period === p
-                      ? "bg-primary text-primary-foreground"
-                      : "text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  {p}
-                </button>
-              ))}
-            </div>
-          </div>
+          <h2 className="text-lg font-semibold">{periodLabel} sales summary</h2>
           {rows.length === 0 ? (
             <p className="mt-2 text-sm text-muted-foreground">No sales recorded yet.</p>
           ) : (
