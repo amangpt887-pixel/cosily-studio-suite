@@ -11,6 +11,7 @@ import type { Order } from "@/lib/types";
 
 
 import { AppShell } from "@/components/AppShell";
+import { ExpensesPanel } from "@/components/ExpensesPanel";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -444,6 +445,10 @@ function BillPage() {
           <Sheet kind={sheet} />
         )}
       </div>
+      <div className="no-print mx-auto mt-5 max-w-3xl">
+        <ExpensesPanel fixedOrderId={order.id} />
+      </div>
+
       {editing ? (
         <div className="no-print mx-auto mt-5 max-w-3xl">
           <OrderEditor order={order} onDone={() => setEditing(false)} />
