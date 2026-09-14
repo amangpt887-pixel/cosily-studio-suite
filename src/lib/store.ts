@@ -153,4 +153,12 @@ export function fileToDataUrl(file: File): Promise<string> {
   });
 }
 
-export type { Client, Expense, Order, Payment, Settings };
+export function fixedExpensesFor(db: DB, month: string) {
+  return (db.fixedExpenses ?? []).filter((f) => f.month === month);
+}
+
+export function fixedExpenseTotalFor(db: DB, month: string) {
+  return fixedExpensesFor(db, month).reduce((s, f) => s + (f.amount || 0), 0);
+}
+
+export type { Client, Expense, FixedExpense, Order, Payment, Settings };
