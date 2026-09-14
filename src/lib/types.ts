@@ -100,3 +100,20 @@ export interface Settings {
   billPrefix: string;
   thankYou: string;
 }
+
+export const FIXED_EXPENSE_CATEGORIES = [
+  "Rent",
+  "Electricity Bill",
+  "Phone Bill",
+  "Cleaning Staff",
+  "Salary",
+  "Other",
+] as const;
+
+export interface FixedExpense {
+  id: string;
+  month: string; // YYYY-MM
+  category: string;
+  note: string;
+  amount: number;
+}

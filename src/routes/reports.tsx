@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { AppShell } from "@/components/AppShell";
+import { ReportFinancials } from "@/components/ReportFinancials";
 import { useDB, money, balanceFor, paidFor } from "@/lib/store";
 
 export const Route = createFileRoute("/reports")({
@@ -239,6 +240,7 @@ function Reports() {
         )}
       </section>
 
+      <ReportFinancials />
     </AppShell>
   );
 }

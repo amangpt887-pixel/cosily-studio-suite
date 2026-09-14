@@ -1,11 +1,12 @@
 import { useSyncExternalStore } from "react";
-import type { Client, Expense, Order, Payment, Settings } from "./types";
+import type { Client, Expense, FixedExpense, Order, Payment, Settings } from "./types";
 
 export interface DB {
   clients: Client[];
   orders: Order[];
   payments: Payment[];
   expenses: Expense[];
+  fixedExpenses: FixedExpense[];
   settings: Settings;
 }
 
@@ -16,6 +17,7 @@ export const emptyDB: DB = {
   orders: [],
   payments: [],
   expenses: [],
+  fixedExpenses: [],
   settings: {
     shopName: "Cosily Designer Studio",
     tagline: "Bespoke tailoring & design",
@@ -151,4 +153,12 @@ export function fileToDataUrl(file: File): Promise<string> {
   });
 }
 
-export type { Client, Expense, Order, Payment, Settings };
+export function fixedExpensesFor(db: DB, month: string) {
+  return (db.fixedExpenses ?? []).filter((f) => f.month === month);
+}
+
+export function fixedExpenseTotalFor(db: DB, month: string) {
+  return fixedExpensesFor(db, month).reduce((s, f) => s + (f.amount || 0), 0);
+}
+
+export type { Client, Expense, FixedExpense, Order, Payment, Settings };
