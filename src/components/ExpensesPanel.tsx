@@ -13,7 +13,7 @@ import {
 } from "@/lib/store";
 import { EXPENSE_CATEGORIES } from "@/lib/types";
 
-export function ExpensesPanel() {
+export function ExpensesPanel({ fixedOrderId }: { fixedOrderId?: string } = {}) {
   const db = useDB();
   const cur = db.settings.currency;
   const today = new Date().toISOString().slice(0, 10);
