@@ -70,7 +70,23 @@ function Reports() {
 
   return (
     <AppShell title="Reports" subtitle="Sales and workload at a glance">
-      <div className="no-print mb-4 flex justify-end">
+      <div className="no-print mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex rounded-full border border-border p-1">
+          {(["daily", "monthly", "yearly"] as const).map((p) => (
+            <button
+              key={p}
+              type="button"
+              onClick={() => setPeriod(p)}
+              className={`rounded-full px-3 py-1 text-xs font-semibold capitalize transition ${
+                period === p
+                  ? "bg-primary text-primary-foreground"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              {p}
+            </button>
+          ))}
+        </div>
         <button
           type="button"
           onClick={printReports}
