@@ -11,6 +11,7 @@ import type { Order } from "@/lib/types";
 
 
 import { AppShell } from "@/components/AppShell";
+import { ExpensesPanel } from "@/components/ExpensesPanel";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -20,7 +21,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { useDB, setDB, money, balanceFor, paidFor, sizeProfiles } from "@/lib/store";
+import { useDB, setDB, money, balanceFor, paidFor, sizeProfiles, expensesFor, expenseTotalFor } from "@/lib/store";
 import { MEASUREMENT_FIELDS, type OrderStatus } from "@/lib/types";
 
 type OrderSearch = { print?: string | undefined };
@@ -286,6 +287,44 @@ function BillPage() {
           })()}
         </section>
 
+        {kind === "bill" ? (
+          <section className="border-t border-border py-6">
+            <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              Daily expenses
+            </p>
+            {(() => {
+              const rows = expensesFor(db, o.id);
+              if (rows.length === 0) {
+                return (
+                  <p className="text-sm text-muted-foreground">
+                    No expenses recorded for this order.
+                  </p>
+                );
+              }
+              return (
+                <div className="space-y-1.5">
+                  {rows.map((e) => (
+                    <div key={e.id} className="flex items-center justify-between text-sm">
+                      <span>
+                        <span className="text-muted-foreground">{e.date}</span>
+                        <span className="ml-2 font-medium">{e.category}</span>
+                        {e.note ? (
+                          <span className="ml-2 text-muted-foreground">— {e.note}</span>
+                        ) : null}
+                      </span>
+                      <span className="font-medium">{money(e.amount, cur)}</span>
+                    </div>
+                  ))}
+                  <div className="mt-2 flex items-center justify-between border-t border-border pt-2 font-semibold">
+                    <span>Total expenses</span>
+                    <span>{money(expenseTotalFor(db, o.id), cur)}</span>
+                  </div>
+                </div>
+              );
+            })()}
+          </section>
+        ) : null}
+
         <footer className="border-t border-border pt-6 text-center">
           <p className="font-display text-lg">
             {kind === "designer" ? "Designing department copy" : s.thankYou}
@@ -406,6 +445,10 @@ function BillPage() {
           <Sheet kind={sheet} />
         )}
       </div>
+      <div className="no-print mx-auto mt-5 max-w-3xl">
+        <ExpensesPanel fixedOrderId={order.id} />
+      </div>
+
       {editing ? (
         <div className="no-print mx-auto mt-5 max-w-3xl">
           <OrderEditor order={order} onDone={() => setEditing(false)} />

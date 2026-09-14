@@ -13,7 +13,7 @@ import {
 } from "@/lib/store";
 import { EXPENSE_CATEGORIES } from "@/lib/types";
 
-export function ExpensesPanel() {
+export function ExpensesPanel({ fixedOrderId }: { fixedOrderId?: string } = {}) {
   const db = useDB();
   const cur = db.settings.currency;
   const today = new Date().toISOString().slice(0, 10);
@@ -22,7 +22,7 @@ export function ExpensesPanel() {
     (b.orderDate + b.orderNumber).localeCompare(a.orderDate + a.orderNumber),
   );
 
-  const [orderId, setOrderId] = useState("");
+  const [orderId, setOrderId] = useState(fixedOrderId ?? "");
   const [date, setDate] = useState(today);
   const [category, setCategory] = useState<string>(EXPENSE_CATEGORIES[0]);
   const [customCategory, setCustomCategory] = useState("");
@@ -80,21 +80,23 @@ export function ExpensesPanel() {
       </div>
 
       <div className="no-print mt-4 grid gap-3 md:grid-cols-2">
-        <label className="block">
-          <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Order / Suit</span>
-          <select
-            value={orderId}
-            onChange={(e) => setOrderId(e.target.value)}
-            className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-2.5 text-sm"
-          >
-            <option value="">Select an order…</option>
-            {orders.map((o) => (
-              <option key={o.id} value={o.id}>
-                {o.orderNumber} — {o.clientName}
-              </option>
-            ))}
-          </select>
-        </label>
+        {fixedOrderId ? null : (
+          <label className="block">
+            <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Order / Suit</span>
+            <select
+              value={orderId}
+              onChange={(e) => setOrderId(e.target.value)}
+              className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-2.5 text-sm"
+            >
+              <option value="">Select an order…</option>
+              {orders.map((o) => (
+                <option key={o.id} value={o.id}>
+                  {o.orderNumber} — {o.clientName}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
         <label className="block">
           <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Date</span>
           <input
@@ -229,6 +231,7 @@ export function ExpensesPanel() {
         </div>
       ) : null}
 
+      {fixedOrderId ? null : (
       <div className="mt-6">
         <h3 className="text-sm font-semibold">All expenses (latest first)</h3>
         {allExpenses.length === 0 ? (
@@ -263,6 +266,7 @@ export function ExpensesPanel() {
           </div>
         )}
       </div>
+      )}
     </section>
   );
 }
