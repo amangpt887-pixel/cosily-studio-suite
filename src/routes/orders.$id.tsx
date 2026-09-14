@@ -169,7 +169,7 @@ function BillPage() {
           <div className="text-right text-sm">
             <p className="font-display text-xl font-semibold">
               {kind === "bill"
-                ? "INVOICE"
+                ? "ADMIN COPY"
                 : kind === "measurement"
                   ? "MEASUREMENTS"
                   : "DESIGNING DEPARTMENT COPY"}
@@ -295,7 +295,7 @@ function BillPage() {
 
   return (
     <AppShell
-      title={sheet === "bill" ? "Bill" : sheet === "measurement" ? "Measurement Sheet" : "Designer Copy"}
+      title={sheet === "bill" ? "Admin Copy" : sheet === "measurement" ? "Measurement Sheet" : "Designer Copy"}
       subtitle={`${order.orderNumber} · ${order.clientName}`}
       actions={
         <>
@@ -341,7 +341,7 @@ function BillPage() {
           className="rounded-xl"
           onClick={() => setSheet("bill")}
         >
-          Bill
+          Admin copy
         </Button>
         <Button
           variant={sheet === "designer" ? "default" : "outline"}
