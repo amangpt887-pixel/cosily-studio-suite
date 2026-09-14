@@ -231,6 +231,7 @@ export function ExpensesPanel({ fixedOrderId }: { fixedOrderId?: string } = {}) 
         </div>
       ) : null}
 
+      {fixedOrderId ? null : (
       <div className="mt-6">
         <h3 className="text-sm font-semibold">All expenses (latest first)</h3>
         {allExpenses.length === 0 ? (
@@ -265,6 +266,7 @@ export function ExpensesPanel({ fixedOrderId }: { fixedOrderId?: string } = {}) 
           </div>
         )}
       </div>
+      )}
     </section>
   );
 }
