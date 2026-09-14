@@ -45,7 +45,7 @@ function BillPage() {
   const search = Route.useSearch();
   const db = useDB();
   const navigate = useNavigate();
-  const [sheet, setSheet] = useState<"bill" | "measurement" | "designer">("bill");
+  const [sheet, setSheet] = useState<"bill" | "client" | "measurement" | "designer">("bill");
   const [printBoth, setPrintBoth] = useState(false);
   const sheetRef = useRef<HTMLDivElement>(null);
   const [busy, setBusy] = useState(false);
@@ -147,7 +147,7 @@ function BillPage() {
     toast.success("Bill details copied — paste into any app");
   }
 
-  function Sheet({ kind }: { kind: "bill" | "measurement" | "designer" }) {
+  function Sheet({ kind }: { kind: "bill" | "client" | "measurement" | "designer" }) {
     const o = order!;
     return (
       <div className="print-sheet card-soft mx-auto max-w-3xl bg-card p-6 sm:p-10">
@@ -170,9 +170,11 @@ function BillPage() {
             <p className="font-display text-xl font-semibold">
               {kind === "bill"
                 ? "ADMIN COPY"
-                : kind === "measurement"
-                  ? "MEASUREMENTS"
-                  : "DESIGNING DEPARTMENT COPY"}
+                : kind === "client"
+                  ? "CLIENT COPY"
+                  : kind === "measurement"
+                    ? "MEASUREMENTS"
+                    : "DESIGNING DEPARTMENT COPY"}
             </p>
             <p className="text-muted-foreground">No. {o.orderNumber}</p>
             <p className="text-muted-foreground">Date {o.orderDate}</p>
@@ -209,7 +211,7 @@ function BillPage() {
           </div>
         </section>
 
-        {kind === "bill" ? (
+        {kind === "bill" || kind === "client" ? (
           <>
             <section className="border-b border-border py-6">
               <div className="flex flex-wrap items-start gap-5">
@@ -295,7 +297,15 @@ function BillPage() {
 
   return (
     <AppShell
-      title={sheet === "bill" ? "Admin Copy" : sheet === "measurement" ? "Measurement Sheet" : "Designer Copy"}
+      title={
+        sheet === "bill"
+          ? "Admin Copy"
+          : sheet === "client"
+            ? "Client Copy"
+            : sheet === "measurement"
+              ? "Measurement Sheet"
+              : "Designer Copy"
+      }
       subtitle={`${order.orderNumber} · ${order.clientName}`}
       actions={
         <>
@@ -342,6 +352,13 @@ function BillPage() {
           onClick={() => setSheet("bill")}
         >
           Admin copy
+        </Button>
+        <Button
+          variant={sheet === "client" ? "default" : "outline"}
+          className="rounded-xl"
+          onClick={() => setSheet("client")}
+        >
+          Client copy
         </Button>
         <Button
           variant={sheet === "designer" ? "default" : "outline"}
