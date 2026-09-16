@@ -23,13 +23,14 @@ import {
   money,
   sizeProfiles,
 } from "@/lib/store";
-import { MEASUREMENT_FIELDS, type OrderStatus } from "@/lib/types";
+import { MEASUREMENT_FIELDS, type OrderStatus, type OrderType } from "@/lib/types";
 
-type NewOrderSearch = { client?: string | undefined };
+type NewOrderSearch = { client?: string | undefined; type?: string | undefined };
 
 export const Route = createFileRoute("/orders/new")({
   validateSearch: (search: Record<string, unknown>): NewOrderSearch => ({
     client: typeof search["client"] === "string" ? search["client"] : undefined,
+    type: typeof search["type"] === "string" ? search["type"] : undefined,
   }),
   head: () => ({
     meta: [
