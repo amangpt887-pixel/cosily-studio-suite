@@ -48,7 +48,7 @@ function NewOrder() {
   const navigate = useNavigate();
   const today = new Date().toISOString().slice(0, 10);
 
-  const [clientId, setClientId] = useState(search.client ?? "");
+  const [clientId, setClientId] = useState("");
   const [profileId, setProfileId] = useState("self");
   const [orderNumber, setOrderNumber] = useState("");
   const [orderDate, setOrderDate] = useState(today);
@@ -92,7 +92,6 @@ function NewOrder() {
           color: "",
           quantity: 1,
           ...(photo ? { photo } : {}),
-          orderType,
           notes,
           status,
           price: Number(price) || 0,
