@@ -65,38 +65,6 @@ function Dashboard() {
       }
     >
       <Splash />
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Link
-          to="/orders/new"
-          search={{ type: "Stitching" }}
-          className="card-soft flex items-center gap-4 p-6 transition-colors hover:bg-accent/40"
-        >
-          <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-accent text-accent-foreground">
-            <Scissors className="h-6 w-6" />
-          </span>
-          <span>
-            <span className="block font-display text-xl font-semibold">Stitching</span>
-            <span className="block text-sm text-muted-foreground">
-              Create a stitching order
-            </span>
-          </span>
-        </Link>
-        <Link
-          to="/orders/new"
-          search={{ type: "Made to Order" }}
-          className="card-soft flex items-center gap-4 p-6 transition-colors hover:bg-accent/40"
-        >
-          <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-accent text-accent-foreground">
-            <Sparkles className="h-6 w-6" />
-          </span>
-          <span>
-            <span className="block font-display text-xl font-semibold">Made to Order</span>
-            <span className="block text-sm text-muted-foreground">
-              Create a made-to-order dress
-            </span>
-          </span>
-        </Link>
-      </div>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {stats.map((s) => (
           <div key={s.label} className="card-soft p-5">
