@@ -469,6 +469,14 @@ function BillPage() {
         >
           <Share2 className="mr-2 h-4 w-4" /> Share picture
         </Button>
+        <Button
+          variant="outline"
+          className="rounded-xl"
+          disabled={busy}
+          onClick={whatsappPicture}
+        >
+          <MessageCircle className="mr-2 h-4 w-4" /> WhatsApp bill picture
+        </Button>
       </div>
 
       <div ref={sheetRef}>
