@@ -49,9 +49,12 @@ export interface Client {
   profiles?: MeasurementProfile[];
 }
 
+export type OrderType = "Stitching" | "Made to Order";
+
 export interface Order {
   id: string;
   orderNumber: string;
+  orderType?: OrderType;
   orderDate: string;
   deliveryDate: string;
   clientId: string;
