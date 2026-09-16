@@ -135,6 +135,43 @@ function BillPage() {
     .filter(Boolean)
     .join("\n");
 
+  async function whatsappPicture() {
+    const node = sheetRef.current;
+    if (!node) return;
+    setBusy(true);
+    try {
+      const dataUrl = await toPng(node, {
+        pixelRatio: 2,
+        backgroundColor: "#ffffff",
+        filter: (el) =>
+          !(el instanceof HTMLElement && el.classList?.contains("no-print")),
+      });
+      const name = `${order?.orderNumber ?? "bill"}-${sheet}.png`;
+      const blob = await (await fetch(dataUrl)).blob();
+      const file = new File([blob], name, { type: "image/png" });
+      // On phones/tablets the system share sheet can send the picture straight into WhatsApp
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], title: name, text: shareText });
+        return;
+      }
+      // Desktop fallback: save the picture, then open the client's WhatsApp chat
+      const a = document.createElement("a");
+      a.href = dataUrl;
+      a.download = name;
+      a.click();
+      if (wa) {
+        window.open(`https://wa.me/${wa}?text=${encodeURIComponent(shareText)}`, "_blank");
+        toast.success("Picture saved — attach it in the WhatsApp chat that just opened");
+      } else {
+        toast.success("Picture saved — attach it in WhatsApp");
+      }
+    } catch {
+      toast.error("Could not create the picture");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function share() {
     if (navigator.share) {
       try {
@@ -431,6 +468,14 @@ function BillPage() {
           onClick={() => makeImage("share")}
         >
           <Share2 className="mr-2 h-4 w-4" /> Share picture
+        </Button>
+        <Button
+          variant="outline"
+          className="rounded-xl"
+          disabled={busy}
+          onClick={whatsappPicture}
+        >
+          <MessageCircle className="mr-2 h-4 w-4" /> WhatsApp bill picture
         </Button>
       </div>
 
