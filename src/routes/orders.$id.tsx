@@ -306,6 +306,38 @@ function BillPage() {
                 <span>{money(due, cur)}</span>
               </div>
             </section>
+
+            {db.payments.filter((p) => p.orderId === o.id).length > 0 ? (
+              <section className="py-4 text-sm">
+                <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                  Payment history
+                </p>
+                <table className="w-full">
+                  <thead>
+                    <tr className="text-left text-xs text-muted-foreground">
+                      <th className="py-1 pr-3 font-medium">Date</th>
+                      <th className="py-1 pr-3 font-medium">Method</th>
+                      <th className="py-1 pr-3 font-medium">Note</th>
+                      <th className="py-1 text-right font-medium">Amount</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {db.payments
+                      .filter((p) => p.orderId === o.id)
+                      .map((p) => (
+                        <tr key={p.id} className="border-t border-border">
+                          <td className="py-1.5 pr-3">{p.date}</td>
+                          <td className="py-1.5 pr-3">{p.method || "—"}</td>
+                          <td className="py-1.5 pr-3">{p.note || "—"}</td>
+                          <td className="py-1.5 text-right font-medium">
+                            {money(p.amount, cur)}
+                          </td>
+                        </tr>
+                      ))}
+                  </tbody>
+                </table>
+              </section>
+            ) : null}
           </>
         ) : null}
 
