@@ -25,13 +25,7 @@ import {
 } from "@/lib/store";
 import { MEASUREMENT_FIELDS, type OrderStatus, type OrderType } from "@/lib/types";
 
-type NewOrderSearch = { client?: string | undefined; type?: string | undefined };
-
 export const Route = createFileRoute("/orders/new")({
-  validateSearch: (search: Record<string, unknown>): NewOrderSearch => ({
-    client: typeof search["client"] === "string" ? search["client"] : undefined,
-    type: typeof search["type"] === "string" ? search["type"] : undefined,
-  }),
   head: () => ({
     meta: [
       { title: "New Order — Cosily Designer Studio" },
@@ -52,12 +46,8 @@ export const Route = createFileRoute("/orders/new")({
 function NewOrder() {
   const db = useDB();
   const navigate = useNavigate();
-  const search = Route.useSearch();
   const today = new Date().toISOString().slice(0, 10);
 
-  const [orderType, setOrderType] = useState<OrderType>(
-    search.type === "Made to Order" ? "Made to Order" : "Stitching",
-  );
   const [clientId, setClientId] = useState(search.client ?? "");
   const [profileId, setProfileId] = useState("self");
   const [orderNumber, setOrderNumber] = useState("");

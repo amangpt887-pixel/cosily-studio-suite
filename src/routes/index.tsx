@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { UserPlus, Ruler, PackagePlus, Receipt, Search, Wallet, Clock, Scissors, Sparkles } from "lucide-react";
+import { UserPlus, Ruler, PackagePlus, Receipt, Search, Wallet, Clock } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { Splash } from "@/components/Splash";
 import { Badge } from "@/components/ui/badge";
