@@ -56,7 +56,7 @@ function Dashboard() {
 
   return (
     <AppShell
-      title="Dashboard"
+      title="Home"
       subtitle={db.settings.shopName}
       actions={
         <Button asChild className="rounded-xl">
