@@ -13,7 +13,7 @@ import { useDB } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
 const NAV = [
-  { to: "/", label: "Dashboard", icon: LayoutDashboard },
+  { to: "/", label: "Home", icon: LayoutDashboard },
   { to: "/clients", label: "Clients", icon: Users },
   { to: "/orders", label: "Orders", icon: ClipboardList },
   { to: "/payments", label: "Payments", icon: Wallet },
