@@ -55,6 +55,9 @@ function NewOrder() {
   const search = Route.useSearch();
   const today = new Date().toISOString().slice(0, 10);
 
+  const [orderType, setOrderType] = useState<OrderType>(
+    search.type === "Made to Order" ? "Made to Order" : "Stitching",
+  );
   const [clientId, setClientId] = useState(search.client ?? "");
   const [profileId, setProfileId] = useState("self");
   const [orderNumber, setOrderNumber] = useState("");
