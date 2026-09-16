@@ -23,7 +23,7 @@ import {
   money,
   sizeProfiles,
 } from "@/lib/store";
-import { MEASUREMENT_FIELDS, type OrderStatus, type OrderType } from "@/lib/types";
+import { MEASUREMENT_FIELDS, type OrderStatus } from "@/lib/types";
 
 export const Route = createFileRoute("/orders/new")({
   head: () => ({
