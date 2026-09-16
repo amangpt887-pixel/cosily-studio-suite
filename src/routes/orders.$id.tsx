@@ -507,12 +507,23 @@ function BillPage() {
           disabled={busy}
           onClick={previewBillPicture}
         >
-          <MessageCircle className="mr-2 h-4 w-4" /> WhatsApp bill picture
+          <MessageCircle className="mr-2 h-4 w-4" />{" "}
+          {sheet === "designer"
+            ? "WhatsApp designer copy"
+            : sheet === "client"
+              ? "WhatsApp client copy"
+              : "WhatsApp bill picture"}
         </Button>
         <Dialog open={preview !== null} onOpenChange={(open) => !open && setPreview(null)}>
           <DialogContent className="max-w-2xl">
             <DialogHeader>
-              <DialogTitle>Bill picture preview</DialogTitle>
+              <DialogTitle>
+                {sheet === "designer"
+                  ? "Designer copy picture preview"
+                  : sheet === "client"
+                    ? "Client copy picture preview"
+                    : "Bill picture preview"}
+              </DialogTitle>
             </DialogHeader>
             {preview ? (
               <img
