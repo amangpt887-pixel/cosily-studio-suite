@@ -15,6 +15,13 @@ import { ExpensesPanel } from "@/components/ExpensesPanel";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
   Select,
   SelectContent,
   SelectItem,
@@ -51,6 +58,7 @@ function BillPage() {
   const sheetRef = useRef<HTMLDivElement>(null);
   const [busy, setBusy] = useState(false);
   const [editing, setEditing] = useState(false);
+  const [preview, setPreview] = useState<{ url: string; name: string } | null>(null);
 
 
   async function makeImage(action: "download" | "share") {
@@ -135,7 +143,7 @@ function BillPage() {
     .filter(Boolean)
     .join("\n");
 
-  async function whatsappPicture() {
+  async function previewBillPicture() {
     const node = sheetRef.current;
     if (!node) return;
     setBusy(true);
@@ -146,29 +154,45 @@ function BillPage() {
         filter: (el) =>
           !(el instanceof HTMLElement && el.classList?.contains("no-print")),
       });
-      const name = `${order?.orderNumber ?? "bill"}-${sheet}.png`;
-      const blob = await (await fetch(dataUrl)).blob();
-      const file = new File([blob], name, { type: "image/png" });
+      setPreview({ url: dataUrl, name: `${order?.orderNumber ?? "bill"}-${sheet}.png` });
+    } catch {
+      toast.error("Could not create the picture");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function downloadPreview() {
+    if (!preview) return;
+    const a = document.createElement("a");
+    a.href = preview.url;
+    a.download = preview.name;
+    a.click();
+    toast.success("Picture saved");
+  }
+
+  async function sendPreviewOnWhatsApp() {
+    if (!preview) return;
+    try {
+      const blob = await (await fetch(preview.url)).blob();
+      const file = new File([blob], preview.name, { type: "image/png" });
       // On phones/tablets the system share sheet can send the picture straight into WhatsApp
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        await navigator.share({ files: [file], title: name, text: shareText });
+        await navigator.share({ files: [file], title: preview.name, text: shareText });
+        setPreview(null);
         return;
       }
       // Desktop fallback: save the picture, then open the client's WhatsApp chat
-      const a = document.createElement("a");
-      a.href = dataUrl;
-      a.download = name;
-      a.click();
+      downloadPreview();
       if (wa) {
         window.open(`https://wa.me/${wa}?text=${encodeURIComponent(shareText)}`, "_blank");
         toast.success("Picture saved — attach it in the WhatsApp chat that just opened");
       } else {
         toast.success("Picture saved — attach it in WhatsApp");
       }
+      setPreview(null);
     } catch {
-      toast.error("Could not create the picture");
-    } finally {
-      setBusy(false);
+      toast.error("Could not share the picture");
     }
   }
 
@@ -473,10 +497,35 @@ function BillPage() {
           variant="outline"
           className="rounded-xl"
           disabled={busy}
-          onClick={whatsappPicture}
+          onClick={previewBillPicture}
         >
           <MessageCircle className="mr-2 h-4 w-4" /> WhatsApp bill picture
         </Button>
+        <Dialog open={preview !== null} onOpenChange={(open) => !open && setPreview(null)}>
+          <DialogContent className="max-w-2xl">
+            <DialogHeader>
+              <DialogTitle>Bill picture preview</DialogTitle>
+            </DialogHeader>
+            {preview ? (
+              <img
+                src={preview.url}
+                alt="Bill preview"
+                className="max-h-[60vh] w-full rounded-xl border border-border object-contain"
+              />
+            ) : null}
+            <DialogFooter className="gap-2">
+              <Button variant="outline" className="rounded-xl" onClick={() => setPreview(null)}>
+                Cancel
+              </Button>
+              <Button variant="outline" className="rounded-xl" onClick={downloadPreview}>
+                <ImageIcon className="mr-2 h-4 w-4" /> Save picture
+              </Button>
+              <Button className="rounded-xl" onClick={sendPreviewOnWhatsApp}>
+                <MessageCircle className="mr-2 h-4 w-4" /> Send on WhatsApp
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       </div>
 
       <div ref={sheetRef}>
