@@ -275,11 +275,6 @@ function BillPage() {
               Order
             </p>
             <p className="text-sm text-muted-foreground">Delivery: {o.deliveryDate || "—"}</p>
-            {o.orderType ? (
-              <Badge variant="secondary" className="mt-1 mr-1">
-                {o.orderType}
-              </Badge>
-            ) : null}
             <Badge variant="secondary" className="mt-1 capitalize">
               {o.status}
             </Badge>

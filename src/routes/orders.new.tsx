@@ -23,15 +23,9 @@ import {
   money,
   sizeProfiles,
 } from "@/lib/store";
-import { MEASUREMENT_FIELDS, type OrderStatus, type OrderType } from "@/lib/types";
-
-type NewOrderSearch = { client?: string | undefined; type?: string | undefined };
+import { MEASUREMENT_FIELDS, type OrderStatus } from "@/lib/types";
 
 export const Route = createFileRoute("/orders/new")({
-  validateSearch: (search: Record<string, unknown>): NewOrderSearch => ({
-    client: typeof search["client"] === "string" ? search["client"] : undefined,
-    type: typeof search["type"] === "string" ? search["type"] : undefined,
-  }),
   head: () => ({
     meta: [
       { title: "New Order — Cosily Designer Studio" },
@@ -52,13 +46,9 @@ export const Route = createFileRoute("/orders/new")({
 function NewOrder() {
   const db = useDB();
   const navigate = useNavigate();
-  const search = Route.useSearch();
   const today = new Date().toISOString().slice(0, 10);
 
-  const [orderType, setOrderType] = useState<OrderType>(
-    search.type === "Made to Order" ? "Made to Order" : "Stitching",
-  );
-  const [clientId, setClientId] = useState(search.client ?? "");
+  const [clientId, setClientId] = useState("");
   const [profileId, setProfileId] = useState("self");
   const [orderNumber, setOrderNumber] = useState("");
   const [orderDate, setOrderDate] = useState(today);
@@ -102,7 +92,6 @@ function NewOrder() {
           color: "",
           quantity: 1,
           ...(photo ? { photo } : {}),
-          orderType,
           notes,
           status,
           price: Number(price) || 0,
@@ -183,17 +172,6 @@ function NewOrder() {
               onChange={setDeliveryDate}
               type="date"
             />
-            <Field label="Order Type">
-              <Select value={orderType} onValueChange={(v) => setOrderType(v as OrderType)}>
-                <SelectTrigger className="h-11 rounded-xl">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="Stitching">Stitching</SelectItem>
-                  <SelectItem value="Made to Order">Made to Order</SelectItem>
-                </SelectContent>
-              </Select>
-            </Field>
             <Field label="Order Status">
               <Select value={status} onValueChange={(v) => setStatus(v as OrderStatus)}>
                 <SelectTrigger className="h-11 rounded-xl">
