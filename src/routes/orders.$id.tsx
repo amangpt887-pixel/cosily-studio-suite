@@ -132,12 +132,20 @@ function BillPage() {
   const due = balanceFor(db, order);
   const wa = (client?.whatsapp || order.phone || "").replace(/\D/g, "");
 
+  const designerSheet = sheet === "designer" || sheet === "measurement";
   const shareText = [
     `${s.shopName}`,
-    `Bill ${order.orderNumber} · ${order.orderDate}`,
+    designerSheet
+      ? `Order ${order.orderNumber} · ${order.orderDate}`
+      : `Bill ${order.orderNumber} · ${order.orderDate}`,
     `${order.clientName}`,
-    `Total: ${money(order.price, cur)}`,
-    `Paid: ${money(paid, cur)} · Balance: ${money(due, cur)}`,
+    ...(designerSheet
+      ? []
+      : [
+          `Total: ${money(order.price, cur)}`,
+          `Paid: ${money(paid, cur)} · Balance: ${money(due, cur)}`,
+        ]),
+    order.deliveryDate ? `Delivery: ${order.deliveryDate}` : "",
     s.thankYou,
   ]
     .filter(Boolean)
