@@ -102,6 +102,7 @@ function NewOrder() {
           color: "",
           quantity: 1,
           ...(photo ? { photo } : {}),
+          orderType,
           notes,
           status,
           price: Number(price) || 0,
@@ -182,6 +183,17 @@ function NewOrder() {
               onChange={setDeliveryDate}
               type="date"
             />
+            <Field label="Order Type">
+              <Select value={orderType} onValueChange={(v) => setOrderType(v as OrderType)}>
+                <SelectTrigger className="h-11 rounded-xl">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="Stitching">Stitching</SelectItem>
+                  <SelectItem value="Made to Order">Made to Order</SelectItem>
+                </SelectContent>
+              </Select>
+            </Field>
             <Field label="Order Status">
               <Select value={status} onValueChange={(v) => setStatus(v as OrderStatus)}>
                 <SelectTrigger className="h-11 rounded-xl">
