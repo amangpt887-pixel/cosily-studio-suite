@@ -1,7 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
-import { ImagePlus, Printer, Trash2 } from "lucide-react";
+import { Printer } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { PhotoSlot } from "@/components/PhotoSlot";
 import { Field, TextField } from "@/components/Field";
@@ -67,11 +67,6 @@ function NewOrder() {
   const profiles = client ? sizeProfiles(client) : [];
   const activeProfile = profiles.find((p) => p.id === profileId) ?? profiles[0];
   const balance = Math.max(0, (Number(price) || 0) - (Number(advance) || 0));
-
-  async function pickPhoto(file?: File) {
-    if (!file) return;
-    setPhoto(await fileToDataUrl(file));
-  }
 
   function save(andPrint = false) {
     if (!client) {
