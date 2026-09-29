@@ -1,8 +1,9 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
-import { ImagePlus, Printer } from "lucide-react";
+import { Printer } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
+import { PhotoSlot } from "@/components/PhotoSlot";
 import { Field, TextField } from "@/components/Field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -56,6 +57,8 @@ function NewOrder() {
   const [status, setStatus] = useState<OrderStatus>("pending");
   const [notes, setNotes] = useState("");
   const [photo, setPhoto] = useState<string | undefined>(undefined);
+  const [photo2, setPhoto2] = useState<string | undefined>(undefined);
+  const [photo3, setPhoto3] = useState<string | undefined>(undefined);
   const [price, setPrice] = useState("");
   const [advance, setAdvance] = useState("");
 
@@ -64,11 +67,6 @@ function NewOrder() {
   const profiles = client ? sizeProfiles(client) : [];
   const activeProfile = profiles.find((p) => p.id === profileId) ?? profiles[0];
   const balance = Math.max(0, (Number(price) || 0) - (Number(advance) || 0));
-
-  async function pickPhoto(file?: File) {
-    if (!file) return;
-    setPhoto(await fileToDataUrl(file));
-  }
 
   function save(andPrint = false) {
     if (!client) {
@@ -92,6 +90,8 @@ function NewOrder() {
           color: "",
           quantity: 1,
           ...(photo ? { photo } : {}),
+          ...(photo2 ? { photo2 } : {}),
+          ...(photo3 ? { photo3 } : {}),
           notes,
           status,
           price: Number(price) || 0,
@@ -186,20 +186,25 @@ function NewOrder() {
             </Field>
             <div className="sm:col-span-2">
               <Field label="Design / Picture">
-                <div className="flex flex-wrap items-center gap-4">
-                  {photo ? (
-                    <img src={photo} alt="Design" className="h-24 w-24 rounded-xl object-cover" />
-                  ) : null}
-                  <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-border px-4 py-2.5 text-sm font-medium hover:bg-accent/40">
-                    <ImagePlus className="h-4 w-4" />
-                    {photo ? "Change photo" : "Upload photo"}
-                    <input
-                      type="file"
-                      accept="image/*"
-                      className="hidden"
-                      onChange={(e) => pickPhoto(e.target.files?.[0])}
-                    />
-                  </label>
+                <div className="grid gap-4 sm:grid-cols-3">
+                  <PhotoSlot
+                    label="Photo 1"
+                    value={photo}
+                    onPick={async (f) => setPhoto(await fileToDataUrl(f))}
+                    onRemove={() => setPhoto(undefined)}
+                  />
+                  <PhotoSlot
+                    label="Photo 2"
+                    value={photo2}
+                    onPick={async (f) => setPhoto2(await fileToDataUrl(f))}
+                    onRemove={() => setPhoto2(undefined)}
+                  />
+                  <PhotoSlot
+                    label="Photo 3"
+                    value={photo3}
+                    onPick={async (f) => setPhoto3(await fileToDataUrl(f))}
+                    onRemove={() => setPhoto3(undefined)}
+                  />
                 </div>
               </Field>
             </div>

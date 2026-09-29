@@ -2,7 +2,8 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { toPng } from "html-to-image";
-import { Printer, Download, Share2, Trash2, MessageCircle, Image as ImageIcon, Pencil, ImagePlus } from "lucide-react";
+import { Printer, Download, Share2, Trash2, MessageCircle, Image as ImageIcon, Pencil } from "lucide-react";
+import { PhotoSlot } from "@/components/PhotoSlot";
 import { Field, TextField } from "@/components/Field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -285,9 +286,18 @@ function BillPage() {
           <>
             <section className="border-b border-border py-6">
               <div className="flex flex-wrap items-start gap-5">
-                {o.photo ? (
-                  <img src={o.photo} alt="Design" className="h-28 w-28 rounded-xl object-cover" />
-                ) : null}
+              <div className="flex flex-wrap gap-3">
+                {[o.photo, o.photo2, o.photo3]
+                  .filter(Boolean)
+                  .map((src, i) => (
+                    <img
+                      key={i}
+                      src={src}
+                      alt={`Design ${i + 1}`}
+                      className="h-28 w-28 rounded-xl object-cover"
+                    />
+                  ))}
+              </div>
                 <div className="min-w-[200px] flex-1">
                   {o.notes ? <p className="text-sm">{o.notes}</p> : null}
                 </div>
@@ -344,9 +354,18 @@ function BillPage() {
         {kind === "designer" ? (
           <section className="border-b border-border py-6">
             <div className="flex flex-wrap items-start gap-5">
-              {o.photo ? (
-                <img src={o.photo} alt="Design" className="h-40 w-40 rounded-xl object-cover" />
-              ) : null}
+            <div className="flex flex-wrap gap-3">
+              {[o.photo, o.photo2, o.photo3]
+                .filter(Boolean)
+                .map((src, i) => (
+                  <img
+                    key={i}
+                    src={src}
+                    alt={`Design ${i + 1}`}
+                    className="h-40 w-40 rounded-xl object-cover"
+                  />
+                ))}
+            </div>
               <div className="min-w-[200px] flex-1">
                 <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                   Dress details
@@ -659,6 +678,8 @@ function OrderEditor({ order, onDone }: { order: Order; onDone: () => void }) {
   const [deliveryDate, setDeliveryDate] = useState(order.deliveryDate);
   const [notes, setNotes] = useState(order.notes);
   const [photo, setPhoto] = useState<string | undefined>(order.photo);
+  const [photo2, setPhoto2] = useState<string | undefined>(order.photo2);
+  const [photo3, setPhoto3] = useState<string | undefined>(order.photo3);
   const [price, setPrice] = useState(String(order.price ?? 0));
   const [advance, setAdvance] = useState(String(order.advance ?? 0));
 
@@ -676,6 +697,8 @@ function OrderEditor({ order, onDone }: { order: Order; onDone: () => void }) {
               deliveryDate,
               notes,
               ...(photo ? { photo } : {}),
+              ...(photo2 ? { photo2 } : {}),
+              ...(photo3 ? { photo3 } : {}),
               price: Number(price) || 0,
               advance: Number(advance) || 0,
             }
@@ -698,26 +721,30 @@ function OrderEditor({ order, onDone }: { order: Order; onDone: () => void }) {
           onChange={setDeliveryDate}
           type="date"
         />
-        <Field label="Design / Picture">
-          <div className="flex flex-wrap items-center gap-4">
-            {photo ? (
-              <img src={photo} alt="Design" className="h-20 w-20 rounded-xl object-cover" />
-            ) : null}
-            <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-border px-4 py-2.5 text-sm font-medium hover:bg-accent/40">
-              <ImagePlus className="h-4 w-4" />
-              {photo ? "Change photo" : "Upload photo"}
-              <input
-                type="file"
-                accept="image/*"
-                className="hidden"
-                onChange={async (e) => {
-                  const file = e.target.files?.[0];
-                  if (file) setPhoto(await fileToDataUrl(file));
-                }}
+        <div className="sm:col-span-2">
+          <Field label="Design / Picture">
+            <div className="grid gap-4 sm:grid-cols-3">
+              <PhotoSlot
+                label="Photo 1"
+                value={photo}
+                onPick={async (f) => setPhoto(await fileToDataUrl(f))}
+                onRemove={() => setPhoto(undefined)}
               />
-            </label>
-          </div>
-        </Field>
+              <PhotoSlot
+                label="Photo 2"
+                value={photo2}
+                onPick={async (f) => setPhoto2(await fileToDataUrl(f))}
+                onRemove={() => setPhoto2(undefined)}
+              />
+              <PhotoSlot
+                label="Photo 3"
+                value={photo3}
+                onPick={async (f) => setPhoto3(await fileToDataUrl(f))}
+                onRemove={() => setPhoto3(undefined)}
+              />
+            </div>
+          </Field>
+        </div>
         <div className="sm:col-span-2">
           <Field label="Dress details / Notes">
             <Textarea

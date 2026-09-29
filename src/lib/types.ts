@@ -64,6 +64,8 @@ export interface Order {
   color: string;
   quantity: number;
   photo?: string;
+  photo2?: string;
+  photo3?: string;
   notes: string;
   status: OrderStatus;
   price: number;
