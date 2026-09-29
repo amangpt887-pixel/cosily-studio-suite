@@ -8,7 +8,7 @@ export function PhotoSlot({
   onRemove,
 }: {
   label: string;
-  value?: string;
+  value?: string | undefined;
   onPick: (file: File) => void;
   onRemove: () => void;
 }) {
