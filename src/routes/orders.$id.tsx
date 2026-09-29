@@ -696,9 +696,9 @@ function OrderEditor({ order, onDone }: { order: Order; onDone: () => void }) {
               orderDate,
               deliveryDate,
               notes,
-              photo,
-              photo2,
-              photo3,
+              ...(photo ? { photo } : {}),
+              ...(photo2 ? { photo2 } : {}),
+              ...(photo3 ? { photo3 } : {}),
               price: Number(price) || 0,
               advance: Number(advance) || 0,
             }
