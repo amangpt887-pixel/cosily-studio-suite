@@ -143,7 +143,7 @@ function NewOrder() {
                 className="h-11 rounded-xl bg-muted"
               />
             </Field>
-            {profiles.length > 1 ? (
+            {client ? (
               <Field label="Size for">
                 <Select value={profileId} onValueChange={setProfileId}>
                   <SelectTrigger className="h-11 rounded-xl">
