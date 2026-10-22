@@ -8,7 +8,7 @@ import { Field, TextField } from "@/components/Field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { fileToDataUrl } from "@/lib/store";
-import type { Order } from "@/lib/types";
+import type { Measurements, Order } from "@/lib/types";
 
 
 import { AppShell } from "@/components/AppShell";
@@ -683,27 +683,61 @@ function OrderEditor({ order, onDone }: { order: Order; onDone: () => void }) {
   const [price, setPrice] = useState(String(order.price ?? 0));
   const [advance, setAdvance] = useState(String(order.advance ?? 0));
 
+  const client = db.clients.find((c) => c.id === order.clientId);
+  const profiles = client ? sizeProfiles(client) : [];
+  const initialProfile = profiles.find((p) => p.id === (order.profileId ?? "self")) ?? profiles[0];
+  const [profileId, setProfileId] = useState(initialProfile?.id ?? "self");
+  const [m, setM] = useState<Measurements>(initialProfile?.measurements ?? {});
+
+  function selectProfile(id: string) {
+    const p = profiles.find((x) => x.id === id);
+    setProfileId(id);
+    setM(p?.measurements ?? {});
+  }
+
   const balance = Math.max(0, (Number(price) || 0) - (Number(advance) || 0));
 
   function save() {
+    const activeProfile = profiles.find((p) => p.id === profileId);
     setDB((d) => ({
       ...d,
-      orders: d.orders.map((o) =>
-        o.id === order.id
-          ? {
-              ...o,
-              orderNumber: orderNumber.trim() || o.orderNumber,
-              orderDate,
-              deliveryDate,
-              notes,
-              ...(photo ? { photo } : {}),
-              ...(photo2 ? { photo2 } : {}),
-              ...(photo3 ? { photo3 } : {}),
-              price: Number(price) || 0,
-              advance: Number(advance) || 0,
-            }
-          : o,
-      ),
+      clients: client
+        ? d.clients.map((c) => {
+            if (c.id !== client.id) return c;
+            const data: Measurements = { ...m, updatedAt: new Date().toISOString() };
+            if (profileId === "self") return { ...c, measurements: data };
+            return {
+              ...c,
+              profiles: (c.profiles ?? []).map((p) =>
+                p.id === profileId ? { ...p, measurements: data } : p,
+              ),
+            };
+          })
+        : d.clients,
+      orders: d.orders.map((o) => {
+        if (o.id !== order.id) return o;
+        const updated = {
+          ...o,
+          orderNumber: orderNumber.trim() || o.orderNumber,
+          orderDate,
+          deliveryDate,
+          notes,
+          ...(photo ? { photo } : {}),
+          ...(photo2 ? { photo2 } : {}),
+          ...(photo3 ? { photo3 } : {}),
+          price: Number(price) || 0,
+          advance: Number(advance) || 0,
+        };
+        if (profileId === "self") {
+          const { profileId: _pid, profileLabel: _plabel, ...rest } = updated;
+          return rest;
+        }
+        return {
+          ...updated,
+          profileId,
+          profileLabel: activeProfile?.label ?? "",
+        };
+      }),
     }));
     toast.success("Order updated");
     onDone();
@@ -755,6 +789,51 @@ function OrderEditor({ order, onDone }: { order: Order; onDone: () => void }) {
             />
           </Field>
         </div>
+        {client ? (
+          <>
+            <div className="sm:col-span-2">
+              <Field label="Size for">
+                <Select value={profileId} onValueChange={selectProfile}>
+                  <SelectTrigger className="h-11 w-full rounded-xl">
+                    <SelectValue placeholder="Whose size?" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {profiles.map((p) => (
+                      <SelectItem key={p.id} value={p.id}>
+                        {p.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </Field>
+            </div>
+            <div className="sm:col-span-2">
+              <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                Measurements — saved on {client.name}
+              </p>
+              <div className="grid gap-3 sm:grid-cols-3">
+                {MEASUREMENT_FIELDS.map((f) => (
+                  <Field key={f.key} label={f.label}>
+                    <Input
+                      inputMode="decimal"
+                      className="h-10 rounded-xl"
+                      value={m[f.key] ?? ""}
+                      onChange={(e) => setM((p) => ({ ...p, [f.key]: e.target.value }))}
+                    />
+                  </Field>
+                ))}
+              </div>
+              <Field label="Measurement notes">
+                <Textarea
+                  rows={2}
+                  className="mt-2 rounded-xl"
+                  value={m.notes ?? ""}
+                  onChange={(e) => setM((p) => ({ ...p, notes: e.target.value }))}
+                />
+              </Field>
+            </div>
+          </>
+        ) : null}
         <TextField label="Price" value={price} onChange={setPrice} inputMode="decimal" />
         <TextField label="Advance Paid" value={advance} onChange={setAdvance} inputMode="decimal" />
         <Field label="Balance">
