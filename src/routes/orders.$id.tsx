@@ -683,27 +683,61 @@ function OrderEditor({ order, onDone }: { order: Order; onDone: () => void }) {
   const [price, setPrice] = useState(String(order.price ?? 0));
   const [advance, setAdvance] = useState(String(order.advance ?? 0));
 
+  const client = db.clients.find((c) => c.id === order.clientId);
+  const profiles = client ? sizeProfiles(client) : [];
+  const initialProfile = profiles.find((p) => p.id === (order.profileId ?? "self")) ?? profiles[0];
+  const [profileId, setProfileId] = useState(initialProfile?.id ?? "self");
+  const [m, setM] = useState<Measurements>(initialProfile?.measurements ?? {});
+
+  function selectProfile(id: string) {
+    const p = profiles.find((x) => x.id === id);
+    setProfileId(id);
+    setM(p?.measurements ?? {});
+  }
+
   const balance = Math.max(0, (Number(price) || 0) - (Number(advance) || 0));
 
   function save() {
+    const activeProfile = profiles.find((p) => p.id === profileId);
     setDB((d) => ({
       ...d,
-      orders: d.orders.map((o) =>
-        o.id === order.id
-          ? {
-              ...o,
-              orderNumber: orderNumber.trim() || o.orderNumber,
-              orderDate,
-              deliveryDate,
-              notes,
-              ...(photo ? { photo } : {}),
-              ...(photo2 ? { photo2 } : {}),
-              ...(photo3 ? { photo3 } : {}),
-              price: Number(price) || 0,
-              advance: Number(advance) || 0,
-            }
-          : o,
-      ),
+      clients: client
+        ? d.clients.map((c) => {
+            if (c.id !== client.id) return c;
+            const data: Measurements = { ...m, updatedAt: new Date().toISOString() };
+            if (profileId === "self") return { ...c, measurements: data };
+            return {
+              ...c,
+              profiles: (c.profiles ?? []).map((p) =>
+                p.id === profileId ? { ...p, measurements: data } : p,
+              ),
+            };
+          })
+        : d.clients,
+      orders: d.orders.map((o) => {
+        if (o.id !== order.id) return o;
+        const updated = {
+          ...o,
+          orderNumber: orderNumber.trim() || o.orderNumber,
+          orderDate,
+          deliveryDate,
+          notes,
+          ...(photo ? { photo } : {}),
+          ...(photo2 ? { photo2 } : {}),
+          ...(photo3 ? { photo3 } : {}),
+          price: Number(price) || 0,
+          advance: Number(advance) || 0,
+        };
+        if (profileId === "self") {
+          const { profileId: _pid, profileLabel: _plabel, ...rest } = updated;
+          return rest;
+        }
+        return {
+          ...updated,
+          profileId,
+          profileLabel: activeProfile?.label ?? "",
+        };
+      }),
     }));
     toast.success("Order updated");
     onDone();
