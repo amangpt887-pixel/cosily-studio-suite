@@ -8,7 +8,7 @@ import { Field, TextField } from "@/components/Field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { fileToDataUrl } from "@/lib/store";
-import type { Order } from "@/lib/types";
+import type { Measurements, Order } from "@/lib/types";
 
 
 import { AppShell } from "@/components/AppShell";
