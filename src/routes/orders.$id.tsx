@@ -789,6 +789,51 @@ function OrderEditor({ order, onDone }: { order: Order; onDone: () => void }) {
             />
           </Field>
         </div>
+        {client ? (
+          <>
+            <div className="sm:col-span-2">
+              <Field label="Size for">
+                <Select value={profileId} onValueChange={selectProfile}>
+                  <SelectTrigger className="h-11 w-full rounded-xl">
+                    <SelectValue placeholder="Whose size?" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {profiles.map((p) => (
+                      <SelectItem key={p.id} value={p.id}>
+                        {p.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </Field>
+            </div>
+            <div className="sm:col-span-2">
+              <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                Measurements — saved on {client.name}
+              </p>
+              <div className="grid gap-3 sm:grid-cols-3">
+                {MEASUREMENT_FIELDS.map((f) => (
+                  <Field key={f.key} label={f.label}>
+                    <Input
+                      inputMode="decimal"
+                      className="h-10 rounded-xl"
+                      value={m[f.key] ?? ""}
+                      onChange={(e) => setM((p) => ({ ...p, [f.key]: e.target.value }))}
+                    />
+                  </Field>
+                ))}
+              </div>
+              <Field label="Measurement notes">
+                <Textarea
+                  rows={2}
+                  className="mt-2 rounded-xl"
+                  value={m.notes ?? ""}
+                  onChange={(e) => setM((p) => ({ ...p, notes: e.target.value }))}
+                />
+              </Field>
+            </div>
+          </>
+        ) : null}
         <TextField label="Price" value={price} onChange={setPrice} inputMode="decimal" />
         <TextField label="Advance Paid" value={advance} onChange={setAdvance} inputMode="decimal" />
         <Field label="Balance">
