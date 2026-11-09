@@ -94,8 +94,8 @@ export function AppShell({
         <main className="px-4 pb-28 pt-5 sm:px-6 lg:pb-10">{children}</main>
       </div>
 
-      <nav className="no-print fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-border bg-card/95 backdrop-blur lg:hidden">
-        {NAV.slice(0, 5).map((item) => {
+      <nav className="no-print fixed inset-x-0 bottom-0 z-30 grid grid-cols-6 border-t border-border bg-card/95 backdrop-blur lg:hidden">
+        {NAV.map((item) => {
           const active = item.to === "/" ? pathname === "/" : pathname.startsWith(item.to);
           return (
             <Link
