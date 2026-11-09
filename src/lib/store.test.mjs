@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { emptyDB, money, normalizeSettings } from "./store";
+import { emptyDB, money, normalizeSettings } from "./store.ts";
 
 describe("Pakistani rupee settings", () => {
   it("uses Pakistani rupees by default", () => {
