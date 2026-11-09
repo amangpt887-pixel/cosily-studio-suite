@@ -23,11 +23,17 @@ export const emptyDB: DB = {
     tagline: "Bespoke tailoring & design",
     phone: "",
     address: "",
-    currency: "₹",
+    currency: "Rs.",
     billPrefix: "CDS",
     thankYou: "Thank you for shopping with us. Visit again!",
   },
 };
+
+export function normalizeSettings(settings?: Partial<Settings>): Settings {
+  const normalized = { ...emptyDB.settings, ...settings };
+  if (settings?.currency === "₹") normalized.currency = "Rs.";
+  return normalized;
+}
 
 let cache: DB = emptyDB;
 let loaded = false;
@@ -42,7 +48,7 @@ function read(): DB {
     return {
       ...emptyDB,
       ...parsed,
-      settings: { ...emptyDB.settings, ...(parsed.settings ?? {}) },
+      settings: normalizeSettings(parsed.settings),
     };
   } catch {
     return emptyDB;
@@ -101,9 +107,9 @@ export function setDB(updater: (db: DB) => DB) {
 
 export const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
 
-export function money(amount: number, currency = "₹") {
+export function money(amount: number, currency = "Rs.") {
   const n = Number.isFinite(amount) ? amount : 0;
-  return `${currency}${n.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
+  return `${currency}${n.toLocaleString("en-PK", { maximumFractionDigits: 2 })}`;
 }
 
 export function nextOrderNumber(db: DB) {

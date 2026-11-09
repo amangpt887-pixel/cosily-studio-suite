@@ -5,8 +5,21 @@ import { ImagePlus } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { Field, TextField } from "@/components/Field";
 import { Button } from "@/components/ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { useDB, setDB, fileToDataUrl } from "@/lib/store";
+
+const CURRENCIES = [
+  { value: "Rs.", label: "Pakistani Rupee (Rs.)" },
+  { value: "₹", label: "Indian Rupee (₹)" },
+  { value: "$", label: "US Dollar ($)" },
+] as const;
 
 export const Route = createFileRoute("/settings")({
   head: () => ({
@@ -23,6 +36,9 @@ export const Route = createFileRoute("/settings")({
 function SettingsPage() {
   const db = useDB();
   const [f, setF] = useState({ ...db.settings });
+  const currencyChoice = CURRENCIES.some((currency) => currency.value === f.currency)
+    ? f.currency
+    : "other";
   const set = (k: keyof typeof f) => (v: string) => setF((p) => ({ ...p, [k]: v }));
 
   async function pickLogo(file?: File) {
@@ -71,7 +87,27 @@ function SettingsPage() {
           <TextField label="Shop Name" value={f.shopName} onChange={set("shopName")} />
           <TextField label="Tagline" value={f.tagline} onChange={set("tagline")} />
           <TextField label="Phone" value={f.phone} onChange={set("phone")} inputMode="tel" />
-          <TextField label="Currency Symbol" value={f.currency} onChange={set("currency")} />
+          <Field label="Currency">
+            <Select
+              value={currencyChoice}
+              onValueChange={(value) => set("currency")(value === "other" ? "" : value)}
+            >
+              <SelectTrigger className="h-11 rounded-xl">
+                <SelectValue placeholder="Choose currency" />
+              </SelectTrigger>
+              <SelectContent>
+                {CURRENCIES.map((currency) => (
+                  <SelectItem key={currency.value} value={currency.value}>
+                    {currency.label}
+                  </SelectItem>
+                ))}
+                <SelectItem value="other">Other symbol</SelectItem>
+              </SelectContent>
+            </Select>
+          </Field>
+          {currencyChoice === "other" ? (
+            <TextField label="Custom Currency Symbol" value={f.currency} onChange={set("currency")} />
+          ) : null}
           <TextField label="Bill Number Prefix" value={f.billPrefix} onChange={set("billPrefix")} />
           <div className="sm:col-span-2">
             <Field label="Address">
