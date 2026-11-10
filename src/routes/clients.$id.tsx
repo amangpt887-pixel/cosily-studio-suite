@@ -1,7 +1,8 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { toast } from "sonner";
-import { Phone, MessageCircle, Printer, Trash2, Plus } from "lucide-react";
+import { toPng } from "html-to-image";
+import { Phone, MessageCircle, Printer, Trash2, Plus, Image as ImageIcon } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { Field, TextField } from "@/components/Field";
 import { Badge } from "@/components/ui/badge";
@@ -197,12 +198,32 @@ function DetailsForm({ client }: { client: Client }) {
 
 function MeasurementForm({ client }: { client: Client }) {
   const db = useDB();
+  const pictureRef = useRef<HTMLDivElement>(null);
   const profiles = sizeProfiles(client);
   const [activeId, setActiveId] = useState(profiles[0]?.id ?? "self");
   const active = profiles.find((p) => p.id === activeId) ?? profiles[0];
   const [m, setM] = useState<Measurements>(active?.measurements ?? {});
   const [adding, setAdding] = useState(false);
   const [newLabel, setNewLabel] = useState("");
+
+  async function savePicture() {
+    if (!pictureRef.current) return;
+    try {
+      const dataUrl = await toPng(pictureRef.current, {
+        pixelRatio: 2,
+        backgroundColor: "#ffffff",
+      });
+      const profileName = active?.label ?? client.name;
+      const filename = `${profileName}-measurements.png`.replace(/[^a-z0-9-_.]/gi, "-");
+      const link = document.createElement("a");
+      link.href = dataUrl;
+      link.download = filename;
+      link.click();
+      toast.success("Measurement picture saved");
+    } catch {
+      toast.error("Could not save the measurement picture");
+    }
+  }
 
   function selectProfile(id: string) {
     const p = profiles.find((x) => x.id === id);
@@ -345,9 +366,62 @@ function MeasurementForm({ client }: { client: Client }) {
         <Button onClick={save} className="h-11 rounded-xl px-8">
           Save measurements
         </Button>
+        <Button variant="outline" className="h-11 rounded-xl" onClick={savePicture}>
+          <ImageIcon className="mr-2 h-4 w-4" /> Save as picture
+        </Button>
         <Button variant="outline" className="h-11 rounded-xl" onClick={() => window.print()}>
           <Printer className="mr-2 h-4 w-4" /> Print measurement sheet
         </Button>
+      </div>
+      <div
+        ref={pictureRef}
+        aria-hidden="true"
+        className="fixed left-[-10000px] top-0 z-[-1] w-[800px] bg-background p-10 text-foreground"
+      >
+        <header className="mb-6 border-b border-border pb-5">
+          <p className="font-display text-3xl font-semibold">{db.settings.shopName}</p>
+          <p className="mt-1 text-sm text-muted-foreground">{db.settings.tagline}</p>
+          {db.settings.phone || db.settings.address ? (
+            <p className="mt-1 text-sm text-muted-foreground">
+              {[db.settings.phone, db.settings.address].filter(Boolean).join(" · ")}
+            </p>
+          ) : null}
+          <p className="mt-5 text-xl font-semibold">
+            {active && active.id !== "self" ? `${active.label} (${client.name})` : client.name}
+          </p>
+          <div className="mt-1 grid grid-cols-2 gap-x-8 gap-y-1 text-sm text-muted-foreground">
+            {[ 
+              ["Phone", client.phone],
+              ["WhatsApp", client.whatsapp],
+              ["Address", client.address],
+              ["City", client.city],
+              ["State", client.state],
+              ["Country", client.country],
+              ["ZIP / PIN", client.zip],
+            ]
+              .filter(([, value]) => Boolean(value))
+              .map(([label, value]) => (
+                <p key={label}>
+                  <span className="font-medium text-foreground">{label}: </span>{value}
+                </p>
+              ))}
+          </div>
+          {client.notes ? <p className="mt-2 text-sm">{client.notes}</p> : null}
+        </header>
+        <section>
+          <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+            Measurements{active?.label ? ` — ${active.label}` : ""}
+          </p>
+          <div className="grid grid-cols-3 gap-x-8 gap-y-2">
+            {MEASUREMENT_FIELDS.map((field) => (
+              <div key={field.key} className="flex justify-between border-b border-border py-2">
+                <span className="text-sm text-muted-foreground">{field.label}</span>
+                <span className="text-sm font-medium">{m[field.key] || "—"}</span>
+              </div>
+            ))}
+          </div>
+          {m.notes ? <p className="mt-4 text-sm">{m.notes}</p> : null}
+        </section>
       </div>
     </div>
   );

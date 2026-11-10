@@ -66,6 +66,7 @@ export interface Order {
   photo?: string;
   photo2?: string;
   photo3?: string;
+  photo4?: string;
   notes: string;
   status: OrderStatus;
   price: number;
