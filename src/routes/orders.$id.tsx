@@ -287,7 +287,7 @@ function BillPage() {
             <section className="border-b border-border py-6">
               <div className="flex flex-wrap items-start gap-5">
               <div className="flex flex-wrap gap-3">
-                {[o.photo, o.photo2, o.photo3]
+                {[o.photo, o.photo2, o.photo3, o.photo4]
                   .filter(Boolean)
                   .map((src, i) => (
                     <img
@@ -355,7 +355,7 @@ function BillPage() {
           <section className="border-b border-border py-6">
             <div className="flex flex-wrap items-start gap-5">
             <div className="flex flex-wrap gap-3">
-              {[o.photo, o.photo2, o.photo3]
+              {[o.photo, o.photo2, o.photo3, o.photo4]
                 .filter(Boolean)
                 .map((src, i) => (
                   <img
@@ -680,6 +680,7 @@ function OrderEditor({ order, onDone }: { order: Order; onDone: () => void }) {
   const [photo, setPhoto] = useState<string | undefined>(order.photo);
   const [photo2, setPhoto2] = useState<string | undefined>(order.photo2);
   const [photo3, setPhoto3] = useState<string | undefined>(order.photo3);
+  const [photo4, setPhoto4] = useState<string | undefined>(order.photo4);
   const [price, setPrice] = useState(String(order.price ?? 0));
   const [advance, setAdvance] = useState(String(order.advance ?? 0));
 
@@ -725,6 +726,7 @@ function OrderEditor({ order, onDone }: { order: Order; onDone: () => void }) {
           ...(photo ? { photo } : {}),
           ...(photo2 ? { photo2 } : {}),
           ...(photo3 ? { photo3 } : {}),
+          ...(photo4 ? { photo4 } : {}),
           price: Number(price) || 0,
           advance: Number(advance) || 0,
         };
@@ -757,7 +759,7 @@ function OrderEditor({ order, onDone }: { order: Order; onDone: () => void }) {
         />
         <div className="sm:col-span-2">
           <Field label="Design / Picture">
-            <div className="grid gap-4 sm:grid-cols-3">
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <PhotoSlot
                 label="Photo 1"
                 value={photo}
@@ -775,6 +777,12 @@ function OrderEditor({ order, onDone }: { order: Order; onDone: () => void }) {
                 value={photo3}
                 onPick={async (f) => setPhoto3(await fileToDataUrl(f))}
                 onRemove={() => setPhoto3(undefined)}
+              />
+              <PhotoSlot
+                label="Photo 4"
+                value={photo4}
+                onPick={async (f) => setPhoto4(await fileToDataUrl(f))}
+                onRemove={() => setPhoto4(undefined)}
               />
             </div>
           </Field>

@@ -59,6 +59,7 @@ function NewOrder() {
   const [photo, setPhoto] = useState<string | undefined>(undefined);
   const [photo2, setPhoto2] = useState<string | undefined>(undefined);
   const [photo3, setPhoto3] = useState<string | undefined>(undefined);
+  const [photo4, setPhoto4] = useState<string | undefined>(undefined);
   const [price, setPrice] = useState("");
   const [advance, setAdvance] = useState("");
 
@@ -92,6 +93,7 @@ function NewOrder() {
           ...(photo ? { photo } : {}),
           ...(photo2 ? { photo2 } : {}),
           ...(photo3 ? { photo3 } : {}),
+          ...(photo4 ? { photo4 } : {}),
           notes,
           status,
           price: Number(price) || 0,
@@ -186,7 +188,7 @@ function NewOrder() {
             </Field>
             <div className="sm:col-span-2">
               <Field label="Design / Picture">
-                <div className="grid gap-4 sm:grid-cols-3">
+                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                   <PhotoSlot
                     label="Photo 1"
                     value={photo}
@@ -204,6 +206,12 @@ function NewOrder() {
                     value={photo3}
                     onPick={async (f) => setPhoto3(await fileToDataUrl(f))}
                     onRemove={() => setPhoto3(undefined)}
+                  />
+                  <PhotoSlot
+                    label="Photo 4"
+                    value={photo4}
+                    onPick={async (f) => setPhoto4(await fileToDataUrl(f))}
+                    onRemove={() => setPhoto4(undefined)}
                   />
                 </div>
               </Field>
