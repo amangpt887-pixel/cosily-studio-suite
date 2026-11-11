@@ -208,11 +208,20 @@ function MeasurementForm({ client }: { client: Client }) {
 
   async function savePicture() {
     if (!pictureRef.current) return;
+    const originalStyle = pictureRef.current.getAttribute("style");
     try {
+      Object.assign(pictureRef.current.style, {
+        position: "absolute",
+        left: "0",
+        top: "0",
+        zIndex: "auto",
+      });
       const dataUrl = await toPng(pictureRef.current, {
         pixelRatio: 2,
         backgroundColor: "#ffffff",
       });
+      if (originalStyle === null) pictureRef.current.removeAttribute("style");
+      else pictureRef.current.setAttribute("style", originalStyle);
       const profileName = active?.label ?? client.name;
       const filename = `${profileName}-measurements.png`.replace(/[^a-z0-9-_.]/gi, "-");
       const link = document.createElement("a");
@@ -221,6 +230,8 @@ function MeasurementForm({ client }: { client: Client }) {
       link.click();
       toast.success("Measurement picture saved");
     } catch {
+      if (originalStyle === null) pictureRef.current?.removeAttribute("style");
+      else pictureRef.current?.setAttribute("style", originalStyle);
       toast.error("Could not save the measurement picture");
     }
   }
