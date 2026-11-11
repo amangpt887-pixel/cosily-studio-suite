@@ -212,6 +212,12 @@ function MeasurementForm({ client }: { client: Client }) {
       const dataUrl = await toPng(pictureRef.current, {
         pixelRatio: 2,
         backgroundColor: "#ffffff",
+        style: {
+          position: "absolute",
+          left: "0",
+          top: "0",
+          zIndex: "auto",
+        },
       });
       const profileName = active?.label ?? client.name;
       const filename = `${profileName}-measurements.png`.replace(/[^a-z0-9-_.]/gi, "-");
