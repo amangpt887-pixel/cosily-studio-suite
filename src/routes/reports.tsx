@@ -11,6 +11,8 @@ export const Route = createFileRoute("/reports")({
       { name: "description", content: "Daily sales summary and order and sales reports." },
       { property: "og:title", content: "Reports — Cosily Designer Studio" },
       { property: "og:description", content: "Daily sales summary and order reports." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: Reports,

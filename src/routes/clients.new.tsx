@@ -14,6 +14,8 @@ export const Route = createFileRoute("/clients/new")({
       { name: "description", content: "Save a new boutique client with full contact details." },
       { property: "og:title", content: "Add Client — Cosily Designer Studio" },
       { property: "og:description", content: "Save a new boutique client with contact details." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: NewClient,

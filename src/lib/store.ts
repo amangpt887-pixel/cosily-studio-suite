@@ -94,15 +94,16 @@ export function useDB(): DB {
   return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 }
 
-export function setDB(updater: (db: DB) => DB) {
+export function setDB(updater: (db: DB) => DB): boolean {
   const next = updater(getSnapshot());
-  cache = next;
   try {
     window.localStorage.setItem(KEY, JSON.stringify(next));
   } catch {
-    /* quota */
+    return false;
   }
+  cache = next;
   emit();
+  return true;
 }
 
 export const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
@@ -157,6 +158,47 @@ export function fileToDataUrl(file: File): Promise<string> {
     reader.onerror = reject;
     reader.readAsDataURL(file);
   });
+}
+
+const MAX_ORDER_PHOTO_DIMENSION = 1280;
+
+export function fitOrderPhotoDimensions(
+  width: number,
+  height: number,
+  maxDimension = MAX_ORDER_PHOTO_DIMENSION,
+) {
+  if (width <= 0 || height <= 0 || maxDimension <= 0) {
+    throw new Error("Image dimensions must be positive");
+  }
+
+  const scale = Math.min(1, maxDimension / Math.max(width, height));
+  return {
+    width: Math.max(1, Math.round(width * scale)),
+    height: Math.max(1, Math.round(height * scale)),
+  };
+}
+
+export async function orderPhotoToDataUrl(file: File): Promise<string> {
+  const objectUrl = URL.createObjectURL(file);
+  try {
+    const image = new Image();
+    image.src = objectUrl;
+    await image.decode();
+
+    const dimensions = fitOrderPhotoDimensions(image.naturalWidth, image.naturalHeight);
+    const canvas = document.createElement("canvas");
+    canvas.width = dimensions.width;
+    canvas.height = dimensions.height;
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("Could not process the photo");
+
+    context.fillStyle = "#ffffff";
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(image, 0, 0, canvas.width, canvas.height);
+    return canvas.toDataURL("image/jpeg", 0.78);
+  } finally {
+    URL.revokeObjectURL(objectUrl);
+  }
 }
 
 export function fixedExpensesFor(db: DB, month: string) {

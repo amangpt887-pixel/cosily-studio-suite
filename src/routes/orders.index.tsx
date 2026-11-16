@@ -19,6 +19,8 @@ export const Route = createFileRoute("/orders/")({
       { name: "description", content: "Track boutique orders by delivery status." },
       { property: "og:title", content: "Orders — Cosily Designer Studio" },
       { property: "og:description", content: "Track orders by delivery status." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: OrdersPage,

@@ -27,6 +27,8 @@ export const Route = createFileRoute("/clients/$id")({
       { name: "description", content: "Client details, measurements and order history." },
       { property: "og:title", content: "Client Profile — Cosily Designer Studio" },
       { property: "og:description", content: "Client details, measurements and order history." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: ClientProfile,

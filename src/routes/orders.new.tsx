@@ -20,7 +20,7 @@ import {
   setDB,
   uid,
   nextOrderNumber,
-  fileToDataUrl,
+  orderPhotoToDataUrl,
   money,
   sizeProfiles,
 } from "@/lib/store";
@@ -39,6 +39,8 @@ export const Route = createFileRoute("/orders/new")({
         property: "og:description",
         content: "Create an order with design photo and measurements.",
       },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: NewOrder,
@@ -75,7 +77,7 @@ function NewOrder() {
       return;
     }
     const id = uid();
-    setDB((d) => ({
+    const saved = setDB((d) => ({
       ...d,
       orders: [
         ...d.orders,
@@ -104,6 +106,10 @@ function NewOrder() {
         },
       ],
     }));
+    if (!saved) {
+      toast.error("Order could not be saved. Your device may be out of storage.");
+      return;
+    }
     toast.success("Order saved");
     navigate({
       to: "/orders/$id",
@@ -192,25 +198,49 @@ function NewOrder() {
                   <PhotoSlot
                     label="Photo 1"
                     value={photo}
-                    onPick={async (f) => setPhoto(await fileToDataUrl(f))}
+                    onPick={async (f) => {
+                      try {
+                        setPhoto(await orderPhotoToDataUrl(f));
+                      } catch {
+                        toast.error("Could not process photo");
+                      }
+                    }}
                     onRemove={() => setPhoto(undefined)}
                   />
                   <PhotoSlot
                     label="Photo 2"
                     value={photo2}
-                    onPick={async (f) => setPhoto2(await fileToDataUrl(f))}
+                    onPick={async (f) => {
+                      try {
+                        setPhoto2(await orderPhotoToDataUrl(f));
+                      } catch {
+                        toast.error("Could not process photo");
+                      }
+                    }}
                     onRemove={() => setPhoto2(undefined)}
                   />
                   <PhotoSlot
                     label="Photo 3"
                     value={photo3}
-                    onPick={async (f) => setPhoto3(await fileToDataUrl(f))}
+                    onPick={async (f) => {
+                      try {
+                        setPhoto3(await orderPhotoToDataUrl(f));
+                      } catch {
+                        toast.error("Could not process photo");
+                      }
+                    }}
                     onRemove={() => setPhoto3(undefined)}
                   />
                   <PhotoSlot
                     label="Photo 4"
                     value={photo4}
-                    onPick={async (f) => setPhoto4(await fileToDataUrl(f))}
+                    onPick={async (f) => {
+                      try {
+                        setPhoto4(await orderPhotoToDataUrl(f));
+                      } catch {
+                        toast.error("Could not process photo");
+                      }
+                    }}
                     onRemove={() => setPhoto4(undefined)}
                   />
                 </div>

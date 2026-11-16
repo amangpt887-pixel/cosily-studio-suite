@@ -28,6 +28,8 @@ export const Route = createFileRoute("/settings")({
       { name: "description", content: "Set boutique logo, shop name, phone and bill details." },
       { property: "og:title", content: "Shop Settings — Cosily Designer Studio" },
       { property: "og:description", content: "Set boutique logo, shop name and bill details." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: SettingsPage,

@@ -7,7 +7,6 @@ import { PhotoSlot } from "@/components/PhotoSlot";
 import { Field, TextField } from "@/components/Field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { fileToDataUrl } from "@/lib/store";
 import type { Measurements, Order } from "@/lib/types";
 
 
@@ -29,7 +28,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { useDB, setDB, money, balanceFor, paidFor, sizeProfiles, expensesFor, expenseTotalFor } from "@/lib/store";
+import { useDB, setDB, money, balanceFor, paidFor, sizeProfiles, expensesFor, expenseTotalFor, orderPhotoToDataUrl } from "@/lib/store";
 import { MEASUREMENT_FIELDS, type OrderStatus } from "@/lib/types";
 
 type OrderSearch = { print?: string | undefined };
@@ -44,6 +43,8 @@ export const Route = createFileRoute("/orders/$id")({
       { name: "description", content: "Bill preview with print, PDF export and WhatsApp sharing." },
       { property: "og:title", content: "Bill & Order — Cosily Designer Studio" },
       { property: "og:description", content: "Print, save as PDF or share the bill on WhatsApp." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: BillPage,
@@ -700,7 +701,7 @@ function OrderEditor({ order, onDone }: { order: Order; onDone: () => void }) {
 
   function save() {
     const activeProfile = profiles.find((p) => p.id === profileId);
-    setDB((d) => ({
+    const saved = setDB((d) => ({
       ...d,
       clients: client
         ? d.clients.map((c) => {
@@ -741,6 +742,10 @@ function OrderEditor({ order, onDone }: { order: Order; onDone: () => void }) {
         };
       }),
     }));
+    if (!saved) {
+      toast.error("Order could not be saved. Your device may be out of storage.");
+      return;
+    }
     toast.success("Order updated");
     onDone();
   }
@@ -763,25 +768,49 @@ function OrderEditor({ order, onDone }: { order: Order; onDone: () => void }) {
               <PhotoSlot
                 label="Photo 1"
                 value={photo}
-                onPick={async (f) => setPhoto(await fileToDataUrl(f))}
+                onPick={async (f) => {
+                  try {
+                    setPhoto(await orderPhotoToDataUrl(f));
+                  } catch {
+                    toast.error("Could not process photo");
+                  }
+                }}
                 onRemove={() => setPhoto(undefined)}
               />
               <PhotoSlot
                 label="Photo 2"
                 value={photo2}
-                onPick={async (f) => setPhoto2(await fileToDataUrl(f))}
+                onPick={async (f) => {
+                  try {
+                    setPhoto2(await orderPhotoToDataUrl(f));
+                  } catch {
+                    toast.error("Could not process photo");
+                  }
+                }}
                 onRemove={() => setPhoto2(undefined)}
               />
               <PhotoSlot
                 label="Photo 3"
                 value={photo3}
-                onPick={async (f) => setPhoto3(await fileToDataUrl(f))}
+                onPick={async (f) => {
+                  try {
+                    setPhoto3(await orderPhotoToDataUrl(f));
+                  } catch {
+                    toast.error("Could not process photo");
+                  }
+                }}
                 onRemove={() => setPhoto3(undefined)}
               />
               <PhotoSlot
                 label="Photo 4"
                 value={photo4}
-                onPick={async (f) => setPhoto4(await fileToDataUrl(f))}
+                onPick={async (f) => {
+                  try {
+                    setPhoto4(await orderPhotoToDataUrl(f));
+                  } catch {
+                    toast.error("Could not process photo");
+                  }
+                }}
                 onRemove={() => setPhoto4(undefined)}
               />
             </div>

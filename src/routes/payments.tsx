@@ -14,6 +14,8 @@ export const Route = createFileRoute("/payments")({
       { name: "description", content: "Track advances, balances and payment history." },
       { property: "og:title", content: "Payments — Cosily Designer Studio" },
       { property: "og:description", content: "Track advances, balances and payment history." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: Payments,
