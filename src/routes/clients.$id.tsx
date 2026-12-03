@@ -130,7 +130,11 @@ function ClientProfile() {
             variant="outline"
             className="mt-4 rounded-xl text-destructive"
             onClick={() => {
-              setDB((d) => ({ ...d, clients: d.clients.filter((c) => c.id !== client.id) }));
+              const saved = setDB((d) => ({ ...d, clients: d.clients.filter((c) => c.id !== client.id) }));
+              if (!saved) {
+                toast.error("Could not delete client because this browser's storage is full.");
+                return;
+              }
               toast.success("Client deleted");
               navigate({ to: "/clients" });
             }}
@@ -148,10 +152,14 @@ function DetailsForm({ client }: { client: Client }) {
   const set = (k: keyof Client) => (v: string) => setF((p) => ({ ...p, [k]: v }));
 
   function save() {
-    setDB((db) => ({
+    const saved = setDB((db) => ({
       ...db,
       clients: db.clients.map((c) => (c.id === client.id ? { ...c, ...f } : c)),
     }));
+    if (!saved) {
+      toast.error("Could not save client changes because this browser's storage is full.");
+      return;
+    }
     toast.success("Client updated");
   }
 
@@ -246,7 +254,7 @@ function MeasurementForm({ client }: { client: Client }) {
 
   function save() {
     const data = { ...m, updatedAt: new Date().toISOString() };
-    setDB((d) => ({
+    const saved = setDB((d) => ({
       ...d,
       clients: d.clients.map((c) => {
         if (c.id !== client.id) return c;
@@ -259,6 +267,10 @@ function MeasurementForm({ client }: { client: Client }) {
         };
       }),
     }));
+    if (!saved) {
+      toast.error("Could not save measurements because this browser's storage is full.");
+      return;
+    }
     toast.success("Measurements saved");
   }
 
@@ -269,7 +281,7 @@ function MeasurementForm({ client }: { client: Client }) {
       return;
     }
     const id = uid();
-    setDB((d) => ({
+    const saved = setDB((d) => ({
       ...d,
       clients: d.clients.map((c) =>
         c.id === client.id
@@ -277,6 +289,10 @@ function MeasurementForm({ client }: { client: Client }) {
           : c,
       ),
     }));
+    if (!saved) {
+      toast.error("Could not add size profile because this browser's storage is full.");
+      return;
+    }
     toast.success(`Size profile "${label}" added`);
     setNewLabel("");
     setAdding(false);
@@ -287,7 +303,7 @@ function MeasurementForm({ client }: { client: Client }) {
   function deleteProfile() {
     if (!active || active.id === "self") return;
     if (!window.confirm(`Delete size profile "${active.label}"?`)) return;
-    setDB((d) => ({
+    const saved = setDB((d) => ({
       ...d,
       clients: d.clients.map((c) =>
         c.id === client.id
@@ -295,6 +311,10 @@ function MeasurementForm({ client }: { client: Client }) {
           : c,
       ),
     }));
+    if (!saved) {
+      toast.error("Could not delete size profile because this browser's storage is full.");
+      return;
+    }
     toast.success("Size profile deleted");
     selectProfile("self");
   }

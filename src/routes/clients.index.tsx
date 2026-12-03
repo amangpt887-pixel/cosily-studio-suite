@@ -79,8 +79,9 @@ function ClientsPage() {
                     className="shrink-0 rounded-full text-muted-foreground hover:text-destructive"
                     onClick={() => {
                       if (window.confirm(`Delete client "${c.name}"?`)) {
-                        setDB((d) => ({ ...d, clients: d.clients.filter((x) => x.id !== c.id) }));
-                        toast.success("Client deleted");
+                        const saved = setDB((d) => ({ ...d, clients: d.clients.filter((x) => x.id !== c.id) }));
+                        if (saved) toast.success("Client deleted");
+                        else toast.error("Could not delete client because this browser's storage is full.");
                       }
                     }}
                     aria-label="Delete client"

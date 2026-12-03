@@ -42,13 +42,17 @@ function NewClient() {
       return;
     }
     const id = uid();
-    setDB((db) => ({
+    const saved = setDB((db) => ({
       ...db,
       clients: [
         ...db.clients,
         { id, ...f, whatsapp: f.whatsapp || f.phone, createdAt: new Date().toISOString() },
       ],
     }));
+    if (!saved) {
+      toast.error("Could not save client: this browser's storage is full. Remove an unused order photo and try again.");
+      return;
+    }
     toast.success("Client saved");
     navigate({ to: "/clients/$id", params: { id } });
   }
